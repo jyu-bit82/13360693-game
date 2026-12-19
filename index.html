@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台味鍋燒意麵大挑戰</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: #fdf2e3;
+      color: #3d2c1e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    h1 {
+      margin: 4px 0 12px;
+      color: #b83b1d;
+      text-shadow: 1px 1px 0 #ffd2a6;
+      font-size: 1.8rem;
+    }
+    .hud {
+      display: flex;
+      gap: 16px;
+      background: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      font-weight: bold;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .hud span { color: #d14924; }
+    .game-container {
+      width: 100%;
+      max-width: 780px;
+      background: #fff8ee;
+      border: 4px solid #d49b6a;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(100, 60, 20, 0.12);
+    }
+    /* 客人區 */
+    .order-area {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      min-height: 150px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .customer-card {
+      background: #fff;
+      border: 2px solid #e6c3a1;
+      border-radius: 14px;
+      padding: 10px 12px;
+      width: 220px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      position: relative;
+    }
+    .customer-card:hover { transform: translateY(-3px); }
+    .customer-card.selected {
+      border-color: #d14924;
+      box-shadow: 0 0 0 3px rgba(209, 73, 36, 0.25);
+    }
+    .cust-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .order-name { color: #b83b1d; font-size: 1.05rem; }
+    .order-price { color: #2b8a3e; }
+    .order-reqs {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #555;
+      min-height: 44px;
+    }
+    .patience-bar {
+      height: 8px;
+      background: #eee;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .patience-fill {
+      height: 100%;
+      background: #40c057;
+      transition: width 0.2s linear;
+    }
+    /* 烹飪鍋區 */
+    .cooking-station {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 16px;
+      align-items: center;
+      background: #f5e6d3;
+      padding: 14px;
+      border-radius: 14px;
+    }
+    @media (max-width: 600px) {
+      .cooking-station { grid-template-columns: 1fr; }
+    }
+    .pot-box {
+      background: #3d2c1e;
+      color: #fff;
+      border-radius: 50%;
+      width: 210px;
+      height: 210px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      border: 8px solid #8a8a8a;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+    }
+    .pot-box.has-broth-original { background: #c9a66b; color: #2d1f14; }
+    .pot-box.has-broth-shacha { background: #7a4b2a; color: #fff; }
+    .pot-box.has-broth-kimchi { background: #c94c38; color: #fff; }
+    .pot-items {
+      font-size: 0.95rem;
+      margin-top: 6px;
+      line-height: 1.4;
+      font-weight: bold;
+    }
+    .ingredients-panel {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .ing-btn {
+      background: #fff;
+      border: 2px solid #d49b6a;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.92rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #3d2c1e;
+      transition: background 0.1s, transform 0.1s;
+    }
+    .ing-btn:hover { background: #ffe8cc; }
+    .ing-btn:active { transform: scale(0.95); }
+    .ing-btn.broth { background: #fff4e6; border-color: #e8590c; }
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+    .btn-primary, .btn-danger, .btn-start {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-primary { background: #2b8a3e; }
+    .btn-danger { background: #c92a2a; }
+    .btn-start { background: #d14924; font-size: 1.2rem; padding: 14px 32px; }
+    .btn-primary:active, .btn-danger:active { transform: scale(0.96); }
+    .msg {
+      text-align: center;
+      font-weight: bold;
+      height: 24px;
+      margin-top: 10px;
+      color: #b83b1d;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      background: #fff8ee;
+      border: 4px solid #d49b6a;
+      border-radius: 18px;
+      padding: 28px;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <h1>🍜 台味鍋燒意麵大挑戰</h1>
+
+  <div class="hud">
+    <div>⏱️ 時間：<span id="timeLeft">90</span>s</div>
+    <div>💰 營業額：$<span id="score">0</span></div>
+    <div>🔥 連擊：<span id="combo">0</span></div>
+    <div>😋 服務客人：<span id="served">0</span></div>
+  </div>
+
+  <div class="game-container">
+    <div class="order-area" id="orderArea"></div>
+
+    <div class="cooking-station">
+      <div class="pot-box" id="potBox">
+        <div style="font-size:1.5rem;">🍲</div>
+        <div class="pot-items" id="potItems">空鍋子<br>（請先加高湯）</div>
+      </div>
+
+      <div class="ingredients-panel">
+        <button class="ing-btn broth" onclick="addIngredient('原味高湯', 'broth', 'original')">🥣 原味高湯</button>
+        <button class="ing-btn broth" onclick="addIngredient('沙茶高湯', 'broth', 'shacha')">🟤 沙茶高湯</button>
+        <button class="ing-btn broth" onclick="addIngredient('泡菜高湯', 'broth', 'kimchi')">🌶️ 泡菜高湯</button>
+
+        <button class="ing-btn" onclick="addIngredient('意麵', 'item')">🍜 意麵</button>
+        <button class="ing-btn" onclick="addIngredient('雞蛋', 'item')">🥚 雞蛋</button>
+        <button class="ing-btn" onclick="addIngredient('青菜', 'item')">🥬 青菜</button>
+
+        <button class="ing-btn" onclick="addIngredient('鮮蝦', 'item')">🦐 鮮蝦</button>
+        <button class="ing-btn" onclick="addIngredient('豬肉片', 'item')">🥓 豬肉片</button>
+        <button class="ing-btn" onclick="addIngredient('牛肉片', 'item')">🥩 牛肉片</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-danger" onclick="clearPot()">🗑️ 倒掉重煮</button>
+      <button class="btn-primary" onclick="serveOrder()">✅ 起鍋上菜！</button>
+    </div>
+
+    <div class="msg" id="feedbackMsg"></div>
+  </div>
+
+  <!-- 開始 / 結算視窗 -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h2 id="modalTitle">歡迎開張！鍋燒意麵攤</h2>
+      <p id="modalDesc" style="line-height:1.6;">
+        1. 點選一位客人的訂單<br>
+        2. 依序把對應的<b>高湯</b>與<b>配料</b>放進鍋裡<br>
+        3. 按下「起鍋上菜！」賺取營業額<br>
+        限時 <b>90 秒</b>，看看你能賣出多少碗！
+      </p>
+      <button class="btn-start" onclick="startGame()">🔥 開始營業</button>
+    </div>
+  </div>
+
+  <script>
+    const RECIPES = [
+      { name: "原味鍋燒意麵", price: 85, broth: "原味高湯", items: ["意麵", "雞蛋", "青菜"] },
+      { name: "沙茶牛肉意麵", price: 110, broth: "沙茶高湯", items: ["意麵", "牛肉片", "青菜", "雞蛋"] },
+      { name: "泡菜豬肉意麵", price: 105, broth: "泡菜高湯", items: ["意麵", "豬肉片", "青菜"] },
+      { name: "海鮮總匯意麵", price: 120, broth: "原味高湯", items: ["意麵", "鮮蝦", "雞蛋", "青菜"] },
+      { name: "沙茶鮮蝦意麵", price: 115, broth: "沙茶高湯", items: ["意麵", "鮮蝦", "青菜"] },
+      { name: "泡菜雙拼意麵", price: 130, broth: "泡菜高湯", items: ["意麵", "牛肉片", "鮮蝦", "雞蛋"] }
+    ];
+
+    const CUST_EMOJIS = ["👨", "👩", "🧑", "👴", "👵", "🧑‍🎓", "👷"];
+
+    let state = {
+      timeLeft: 90,
+      score: 0,
+      combo: 0,
+      served: 0,
+      orders: [],
+      selectedOrderId: null,
+      potBroth: null,
+      potBrothClass: "",
+      potItems: [],
+      nextId: 1,
+      timer: null,
+      tickTimer: null,
+      running: false
+    };
+
+    function startGame() {
+      state.timeLeft = 90;
+      state.score = 0;
+      state.combo = 0;
+      state.served = 0;
+      state.orders = [];
+      state.selectedOrderId = null;
+      state.running = true;
+      clearPot();
+
+      document.getElementById("overlay").classList.add("hidden");
+      showMsg("開張大吉！客人上門囉！");
+
+      spawnOrder();
+      spawnOrder();
+      updateHUD();
+
+      clearInterval(state.timer);
+      clearInterval(state.tickTimer);
+
+      state.timer = setInterval(() => {
+        state.timeLeft--;
+        updateHUD();
+        if (state.timeLeft <= 0) endGame();
+      }, 1000);
+
+      state.tickTimer = setInterval(() => {
+        if (!state.running) return;
+        state.orders.forEach(o => o.patience -= 0.45);
+        const expired = state.orders.filter(o => o.patience <= 0);
+        if (expired.length > 0) {
+          state.combo = 0;
+          showMsg("有客人等太久生氣走掉了...");
+          state.orders = state.orders.filter(o => o.patience > 0);
+          if (!state.orders.find(o => o.id === state.selectedOrderId)) {
+            state.selectedOrderId = state.orders[0]?.id || null;
+          }
+        }
+        while (state.orders.length < 3) {
+          spawnOrder();
+        }
+        renderOrders();
+      }, 200);
+    }
+
+    function endGame() {
+      state.running = false;
+      clearInterval(state.timer);
+      clearInterval(state.tickTimer);
+      document.getElementById("modalTitle").innerText = "打烊結算！";
+      document.getElementById("modalDesc").innerHTML =
+        `今天總共賣出 <b>${state.served}</b> 碗鍋燒意麵<br>` +
+        `總營業額：<b style="color:#2b8a3e;font-size:1.4rem;">$${state.score}</b><br><br>` +
+        (state.score >= 800 ? "太強了！你是夜市排隊名店老闆！" : "不錯喔，再挑戰一次衝高營業額吧！");
+      document.querySelector(".btn-start").innerText = "🔄 再開張一次";
+      document.getElementById("overlay").classList.remove("hidden");
+    }
+
+    function spawnOrder() {
+      const r = RECIPES[Math.floor(Math.random() * RECIPES.length)];
+      const emoji = CUST_EMOJIS[Math.floor(Math.random() * CUST_EMOJIS.length)];
+      const order = {
+        id: state.nextId++,
+        emoji,
+        ...r,
+        patience: 100
+      };
+      state.orders.push(order);
+      if (!state.selectedOrderId) state.selectedOrderId = order.id;
+      renderOrders();
+    }
+
+    function selectOrder(id) {
+      state.selectedOrderId = id;
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const area = document.getElementById("orderArea");
+      area.innerHTML = "";
+      state.orders.forEach(o => {
+        const card = document.createElement("div");
+        card.className = "customer-card" + (o.id === state.selectedOrderId ? " selected" : "");
+        card.onclick = () => selectOrder(o.id);
+        const color = o.patience > 50 ? "#40c057" : o.patience > 25 ? "#fab005" : "#fa5252";
+        card.innerHTML = `
+          <div class="cust-header">
+            <span class="order-name">${o.emoji} ${o.name}</span>
+            <span class="order-price">$${o.price}</span>
+          </div>
+          <div class="order-reqs">
+            <b>湯底：</b>${o.broth}<br>
+            <b>配料：</b>${o.items.join("、")}
+          </div>
+          <div class="patience-bar">
+            <div class="patience-fill" style="width:${Math.max(0, o.patience)}%; background:${color};"></div>
+          </div>
+        `;
+        area.appendChild(card);
+      });
+    }
+
+    function addIngredient(name, type, brothClass = "") {
+      if (!state.running) return;
+      if (type === "broth") {
+        state.potBroth = name;
+        state.potBrothClass = "has-broth-" + brothClass;
+      } else {
+        if (!state.potBroth) {
+          showMsg("請先加入高湯底再放配料喔！");
+          return;
+        }
+        if (!state.potItems.includes(name)) {
+          state.potItems.push(name);
+        }
+      }
+      renderPot();
+    }
+
+    function clearPot() {
+      state.potBroth = null;
+      state.potBrothClass = "";
+      state.potItems = [];
+      renderPot();
+    }
+
+    function renderPot() {
+      const box = document.getElementById("potBox");
+      const text = document.getElementById("potItems");
+      box.className = "pot-box " + state.potBrothClass;
+      if (!state.potBroth) {
+        text.innerHTML = "空鍋子<br>（請先加高湯）";
+      } else {
+        text.innerHTML = `【${state.potBroth}】<br>` + (state.potItems.length ? state.potItems.join("、") : "（還沒放配料）");
+      }
+    }
+
+    function serveOrder() {
+      if (!state.running) return;
+      const order = state.orders.find(o => o.id === state.selectedOrderId);
+      if (!order) {
+        showMsg("目前沒有選取的訂單！");
+        return;
+      }
+      const brothMatch = state.potBroth === order.broth;
+      const reqSorted = [...order.items].sort().join(",");
+      const potSorted = [...state.potItems].sort().join(",");
+
+      if (brothMatch && reqSorted === potSorted) {
+        state.combo++;
+        const bonus = Math.min(state.combo * 10, 50);
+        state.score += order.price + bonus;
+        state.served++;
+        showMsg(`好吃！上菜成功 +$${order.price}（連擊獎勵 +$${bonus}）`);
+        state.orders = state.orders.filter(o => o.id !== order.id);
+        state.selectedOrderId = state.orders[0]?.id || null;
+        clearPot();
+        spawnOrder();
+        updateHUD();
+        renderOrders();
+      } else {
+        state.combo = 0;
+        showMsg("哎呀！口味或配料不對喔，檢查一下再上菜！");
+        updateHUD();
+      }
+    }
+
+    function updateHUD() {
+      document.getElementById("timeLeft").innerText = state.timeLeft;
+      document.getElementById("score").innerText = state.score;
+      document.getElementById("combo").innerText = state.combo;
+      document.getElementById("served").innerText = state.served;
+    }
+
+    function showMsg(t) {
+      document.getElementById("feedbackMsg").innerText = t;
+    }
+  </script>
+</body>
+</html>
