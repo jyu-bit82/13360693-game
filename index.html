@@ -457,13 +457,13 @@
         <div class="grid-4" id="ingredientGrid"></div>
 
         <div class="actions">
-          <button class="btn-danger" onclick="clearPot(true)">倒掉重煮 (-1❤️)</button>
+          <button class="btn-danger" onclick="clearPot()">倒掉重煮</button>
           <button class="btn-primary" onclick="serveOrder()">起鍋上菜</button>
         </div>
       </div>
     </div>
 
-    <div class="msg-bar" id="feedbackMsg">請選擇關卡難度開始營業 · 難度越高可選菜色越多！</div>
+    <div class="msg-bar" id="feedbackMsg">請選擇關卡難度開始營業 · 客人等超過 60 秒沒出餐會扣 1 顆愛心！</div>
   </div>
 
   <div class="overlay" id="overlay">
@@ -471,21 +471,21 @@
       <h2 id="modalTitle">JY 鍋燒麵店</h2>
       <p id="modalDesc" style="line-height:1.7; color:#6B5E51; font-size:0.9rem; margin-bottom:6px;">
         總共有 <b>3 顆愛心 ❤️❤️❤️</b><br>
-        煮錯必須按「<b>倒掉重煮</b>」（扣 1 顆心）<br>
+        每位客人等待 <b>60 秒</b>，沒做出來會扣 1 顆心（倒掉不扣）<br>
         難度越高，<b>客人可選擇的菜色種類越多</b>：
       </p>
       <div class="mode-grid">
         <button class="btn-mode easy" onclick="startGame('easy')">
           <span>簡單</span>
-          <small>等 45 秒<br>6 種菜色</small>
+          <small>等 60 秒<br>6 種菜色</small>
         </button>
         <button class="btn-mode normal" onclick="startGame('normal')">
           <span>普通</span>
-          <small>等 40 秒<br>9 種菜色</small>
+          <small>等 60 秒<br>9 種菜色</small>
         </button>
         <button class="btn-mode hard" onclick="startGame('hard')">
           <span>困難</span>
-          <small>等 35 秒<br>12 種全開</small>
+          <small>等 60 秒<br>12 種全開</small>
         </button>
       </div>
     </div>
@@ -509,15 +509,15 @@
 
     const MODE_CONFIG = {
       easy: {
-        name: "簡單模式", waitSec: 45, multiBowlChance: 0.3,
+        name: "簡單模式", waitSec: 60, multiBowlChance: 0.3,
         pool: ["noodle", "veg", "egg", "pork", "clam", "meatball"]
       },
       normal: {
-        name: "普通模式", waitSec: 40, multiBowlChance: 0.45,
+        name: "普通模式", waitSec: 60, multiBowlChance: 0.45,
         pool: ["noodle", "veg", "egg", "pork", "clam", "meatball", "beef", "shrimp", "fishcake"]
       },
       hard: {
-        name: "困難模式", waitSec: 35, multiBowlChance: 0.6,
+        name: "困難模式", waitSec: 60, multiBowlChance: 0.6,
         pool: ["noodle", "veg", "egg", "pork", "clam", "meatball", "beef", "shrimp", "fishcake", "tofu", "corn", "crabstick"]
       }
     };
@@ -553,7 +553,6 @@
       return counts;
     }
 
-    /* ================= 繪製長嘴高湯壺 & 12 種擬真食材 ================= */
     function drawPitcher(ctx, brothId) {
       const b = BROTH_INFO[brothId];
       ctx.save();
@@ -621,7 +620,6 @@
         ctx.fillStyle = lerpColor([84, 106, 120], [184, 43, 20], p);
         ctx.beginPath(); ctx.moveTo(-20, 8); ctx.lineTo(-32, 19); ctx.lineTo(-14, 17); ctx.closePath(); ctx.fill();
       } else if (id === "clam") {
-        // 蛤蜊（閉殼灰藍 → 開殼露嫩肉）
         ctx.fillStyle = lerpColor([126, 134, 142], [176, 164, 146], p);
         ctx.beginPath(); ctx.ellipse(-4, -2 + p * -4, 24, 16, -0.25, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.ellipse(4, 6 + p * 4, 24, 15, 0.25, 0, Math.PI * 2); ctx.fill();
@@ -630,7 +628,6 @@
           ctx.beginPath(); ctx.ellipse(2, 2, 14 * p, 9 * p, 0, 0, Math.PI * 2); ctx.fill();
         }
       } else if (id === "meatball") {
-        // 貢丸
         const mg = ctx.createRadialGradient(-8, -8, 4, 0, 0, 26);
         mg.addColorStop(0, lerpColor([215, 195, 180], [238, 214, 186], p));
         mg.addColorStop(1, lerpColor([142, 118, 98], [164, 124, 88], p));
@@ -640,7 +637,6 @@
         ctx.beginPath(); ctx.moveTo(-12, -2); ctx.lineTo(12, 2); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(0, 12); ctx.stroke();
       } else if (id === "fishcake") {
-        // 魚板（白底粉紅漩渦）
         ctx.fillStyle = "#FFFDF9";
         ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = lerpColor([245, 168, 184], [238, 112, 138], p);
@@ -648,18 +644,15 @@
         ctx.lineWidth = 4; ctx.beginPath();
         ctx.arc(0, 0, 12, 0, Math.PI * 1.5); ctx.stroke();
       } else if (id === "tofu") {
-        // 豆腐方塊
         ctx.fillStyle = lerpColor([252, 248, 236], [244, 224, 184], p);
         ctx.beginPath(); ctx.roundRect(-22, -18, 44, 36, 6); ctx.fill();
         ctx.strokeStyle = "rgba(185,155,115,0.4)"; ctx.lineWidth = 2; ctx.stroke();
       } else if (id === "corn") {
-        // 玉米筍
         ctx.fillStyle = lerpColor([248, 224, 112], [236, 192, 58], p);
         ctx.beginPath(); ctx.roundRect(-26, -9, 52, 18, 9); ctx.fill();
         ctx.fillStyle = "rgba(255,248,200,0.6)";
         [-14, -4, 6, 16].forEach(x => { ctx.beginPath(); ctx.arc(x, -2, 3, 0, Math.PI * 2); ctx.fill(); });
       } else if (id === "crabstick") {
-        // 蟹肉棒
         ctx.fillStyle = "#FFFDF9";
         ctx.beginPath(); ctx.roundRect(-26, -11, 52, 22, 6); ctx.fill();
         ctx.fillStyle = lerpColor([244, 118, 102], [224, 68, 48], p);
@@ -691,7 +684,6 @@
       drawPrepIcon(c.getContext("2d"), c.dataset.draw);
     });
 
-    /* 動態建立目前難度開放的備菜區 */
     function renderIngredientGrid() {
       const cfg = MODE_CONFIG[state.mode];
       document.getElementById("ingredientLabel").innerText = `02 · 本關開放配料（共 ${cfg.pool.length} 種）`;
@@ -714,7 +706,6 @@
       });
     }
 
-    /* ================= Canvas 動態砂鍋與倒湯動畫 ================= */
     const canvas = document.getElementById("potCanvas");
     const ctx = canvas.getContext("2d");
     const bubbles = Array.from({ length: 12 }, () => ({
@@ -753,7 +744,6 @@
         sg.addColorStop(0, b.c1); sg.addColorStop(0.65, b.c2); sg.addColorStop(1, b.c3);
         ctx.fillStyle = sg; ctx.fillRect(0, 0, 392, 392);
 
-        // 先畫麵條在底部
         state.potList.filter(e => e.id === "noodle").forEach((entry, i) => {
           const p = getCookProgress(entry, now);
           ctx.save();
@@ -772,7 +762,6 @@
           ctx.restore();
         });
 
-        // 再畫其他所有配料
         state.potList.filter(e => e.id !== "noodle").forEach((entry, idx) => {
           const pos = SLOT_POS[idx % SLOT_POS.length];
           const p = getCookProgress(entry, now);
@@ -835,7 +824,6 @@
 
     requestAnimationFrame(drawPotFrame);
 
-    /* ================= 拖曳綁定 ================= */
     let activeDrag = null, ghostEl = null;
     function bindDrag(el) {
       el.addEventListener("pointerdown", e => {
@@ -884,13 +872,12 @@
       }
     }
 
-    /* ================= 關卡與訂單邏輯 ================= */
     function generateBowl() {
       const cfg = MODE_CONFIG[state.mode];
       const broth = BROTH_KEYS[Math.floor(Math.random() * BROTH_KEYS.length)];
       const items = { noodle: 1 };
       const toppings = cfg.pool.filter(k => k !== "noodle").sort(() => Math.random() - 0.5);
-      const pickCount = 2 + Math.floor(Math.random() * 2); // 每碗固定 2～3 種豐富配料
+      const pickCount = 2 + Math.floor(Math.random() * 2);
       let price = 65;
       for (let i = 0; i < pickCount; i++) {
         const key = toppings[i];
@@ -901,20 +888,13 @@
       return { broth, items, price };
     }
 
-    function clearPot(penalize = false) {
-      const hasContent = Boolean(state.potBroth) || state.potList.length > 0;
-      state.potBroth = null; state.potList = []; state.pourAnim = null;
+    // 倒掉重煮不扣愛心
+    function clearPot() {
+      state.potBroth = null;
+      state.potList = [];
+      state.pourAnim = null;
       document.getElementById("burnerRing").classList.remove("fire-on");
-
-      if (penalize && state.running && hasContent) {
-        state.lives--;
-        state.combo = 0;
-        updateHUD();
-        if (state.lives <= 0) endGame("愛心扣光了！今日提早打烊");
-        else showMsg(`已倒掉重煮，扣除 1 顆愛心（剩餘 ${state.lives} 顆）`);
-      } else if (penalize) {
-        showMsg("鍋子本來就是空的，沒有扣愛心喔");
-      }
+      showMsg("已倒掉重煮（不會扣愛心喔）");
     }
 
     function startGame(mode) {
@@ -923,9 +903,9 @@
       state.timeLeft = 90; state.score = 0; state.combo = 0; state.served = 0;
       state.orders = []; state.selectedOrderId = null; state.running = true;
       renderIngredientGrid();
-      clearPot(false);
+      clearPot();
       document.getElementById("overlay").classList.add("hidden");
-      showMsg(`已進入${MODE_CONFIG[mode].name}！開放 ${MODE_CONFIG[mode].pool.length} 種菜色，客人等 ${MODE_CONFIG[mode].waitSec} 秒`);
+      showMsg(`已進入${MODE_CONFIG[mode].name}！開放 ${MODE_CONFIG[mode].pool.length} 種菜色，每位客人等 60 秒`);
 
       spawnOrder(); spawnOrder(); updateHUD();
       clearInterval(state.timer); clearInterval(state.tickTimer);
@@ -941,13 +921,22 @@
         state.orders.forEach(o => {
           o.remainingSec = Math.max(0, o.maxWaitSec - (now - o.createdAt) / 1000);
         });
+
+        // 客人時間到沒做出來 → 扣愛心
         const expired = state.orders.filter(o => o.remainingSec <= 0);
         if (expired.length > 0) {
           state.combo = 0;
-          showMsg("有客人等太久離開了！");
+          state.lives = Math.max(0, state.lives - expired.length);
           state.orders = state.orders.filter(o => o.remainingSec > 0);
           if (!state.orders.find(o => o.id === state.selectedOrderId)) {
             state.selectedOrderId = state.orders[0]?.id || null;
+          }
+          updateHUD();
+          if (state.lives <= 0) {
+            endGame("愛心扣光了！今日提早打烊");
+            return;
+          } else {
+            showMsg(`客人等太久離開了！扣除 ${expired.length} 顆愛心（剩餘 ${state.lives} 顆）`);
           }
         }
         while (state.orders.length < 3) spawnOrder();
@@ -1048,7 +1037,10 @@
       const bonus = Math.min(state.combo * 10, 50);
       state.score += curBowl.price + bonus;
       state.served++;
-      clearPot(false);
+      state.potBroth = null;
+      state.potList = [];
+      state.pourAnim = null;
+      document.getElementById("burnerRing").classList.remove("fire-on");
 
       if (order.currentBowlIdx + 1 < order.bowls.length) {
         order.currentBowlIdx++;
