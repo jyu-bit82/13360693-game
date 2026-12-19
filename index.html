@@ -229,12 +229,7 @@
       font-weight: 700;
     }
     .bubble-price { color: #6E8571; font-weight: 800; }
-    .order-icons {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .order-icons { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .req-badge {
       position: relative;
       display: inline-flex;
@@ -270,20 +265,9 @@
       color: #fff;
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
-    .patience-bar {
-      height: 5px;
-      background: #EFE7DD;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 8px;
-    }
+    .patience-bar { height: 5px; background: #EFE7DD; border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .patience-fill { height: 100%; border-radius: 999px; transition: width 0.2s linear; }
-    .customer-avatar {
-      font-size: 4.3rem;
-      line-height: 1;
-      filter: drop-shadow(0 6px 10px rgba(74, 63, 53, 0.16));
-      margin-bottom: -4px;
-    }
+    .customer-avatar { font-size: 4.3rem; line-height: 1; filter: drop-shadow(0 6px 10px rgba(74, 63, 53, 0.16)); margin-bottom: -4px; }
 
     /* 3. 實木吧檯 */
     .wood-counter {
@@ -326,8 +310,8 @@
       position: relative;
     }
     .burner-ring {
-      width: 252px;
-      height: 252px;
+      width: 256px;
+      height: 256px;
       border-radius: 50%;
       background: #F4EDE4;
       display: flex;
@@ -340,7 +324,7 @@
     }
     .burner-ring.fire-on {
       border-color: #C8A074;
-      box-shadow: 0 0 28px rgba(212, 163, 115, 0.45), inset 0 0 14px rgba(212, 163, 115, 0.25);
+      box-shadow: 0 0 32px rgba(212, 163, 115, 0.5), inset 0 0 14px rgba(212, 163, 115, 0.25);
     }
     .pot-handle {
       position: absolute;
@@ -374,15 +358,15 @@
 
     .pot-box {
       position: relative;
-      width: 222px;
-      height: 222px;
+      width: 226px;
+      height: 226px;
       border-radius: 50%;
       background: #E9E0D5;
       border: 10px solid #FFFDF9;
       box-shadow:
         0 0 0 2px #C8A986,
-        inset 0 4px 16px rgba(74, 63, 53, 0.14),
-        0 8px 20px rgba(74, 63, 53, 0.1);
+        inset 0 6px 18px rgba(74, 63, 53, 0.18),
+        0 8px 20px rgba(74, 63, 53, 0.12);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -425,16 +409,16 @@
       animation: cookIn 0.35s cubic-bezier(0.22, 1, 0.36, 1), simmerFloatAlt 3.2s infinite ease-in-out 0.35s;
     }
     @keyframes cookIn {
-      0% { opacity: 0; transform: scale(0.7); }
+      0% { opacity: 0; transform: scale(0.72); }
       100% { opacity: 1; transform: scale(1); }
     }
     @keyframes simmerFloat {
       0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      50% { transform: translate(0.8px, -1.6px) rotate(1deg); }
+      50% { transform: translate(0.7px, -1.5px) rotate(0.9deg); }
     }
     @keyframes simmerFloatAlt {
       0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      50% { transform: translate(-1px, -1.4px) rotate(-1.2deg); }
+      50% { transform: translate(-0.9px, -1.3px) rotate(-1.1deg); }
     }
     .bubble-anim {
       animation: bubbleRise 1.5s infinite ease-in-out;
@@ -614,7 +598,7 @@
         <div class="pot-summary" id="potSummary"></div>
       </div>
 
-      <!-- 右：備料盤（可重複拖曳加料） -->
+      <!-- 右：備料盤 -->
       <div class="prep-station">
         <div class="tray-label">01 · 高湯底</div>
         <div class="ingredients-grid">
@@ -709,24 +693,22 @@
       orders: [],
       selectedOrderId: null,
       potBroth: null,
-      potItems: {}, // { noodle: 1, egg: 2, ... }
+      potItems: {},
       nextId: 1,
       timer: null,
       tickTimer: null,
       running: false
     };
 
-    /* --- 隨機產生一碗麵（支援多份配料） --- */
     function generateBowl() {
       const broth = BROTH_KEYS[Math.floor(Math.random() * BROTH_KEYS.length)];
       const items = { noodle: 1 };
-      const pickCount = 2 + Math.floor(Math.random() * 2); // 2~3 種配料
+      const pickCount = 2 + Math.floor(Math.random() * 2);
       const shuffled = [...TOPPING_KEYS].sort(() => Math.random() - 0.5);
       let price = 65;
 
       for (let i = 0; i < pickCount; i++) {
         const key = shuffled[i];
-        // 45% 機率點 2 份
         const qty = Math.random() < 0.45 ? 2 : 1;
         items[key] = qty;
         price += (key === "shrimp" || key === "beef" ? 25 : 15) * qty;
@@ -743,11 +725,7 @@
       el.addEventListener("pointerdown", e => {
         if (!state.running) return;
         e.preventDefault();
-        activeDrag = {
-          type: el.dataset.type,
-          id: el.dataset.id,
-          icon: el.dataset.icon
-        };
+        activeDrag = { type: el.dataset.type, id: el.dataset.id, icon: el.dataset.icon };
         ghostEl = document.createElement("div");
         ghostEl.className = "dragging-ghost";
         ghostEl.textContent = activeDrag.icon;
@@ -793,13 +771,12 @@
           return;
         }
         state.potItems[item.id] = cur + 1;
-        const count = state.potItems[item.id];
-        showMsg(`加入第 ${count} 份${ITEM_NAME[item.id]}！`);
+        showMsg(`加入第 ${state.potItems[item.id]} 份${ITEM_NAME[item.id]}！`);
       }
       renderPot();
     }
 
-    /* --- 繪製料滿滿且會沸騰浮動的動態 SVG 鍋子 --- */
+    /* --- 擬真立體光影 SVG 鍋子內容 --- */
     function renderPot() {
       const svg = document.getElementById("bowlSvg");
       const hint = document.getElementById("potHint");
@@ -821,126 +798,201 @@
       burner.classList.add("fire-on");
 
       const soupGrads = {
-        original: ["#F7E5BE", "#D8B375"],
-        shacha:   ["#BA8B63", "#785233"],
-        kimchi:   ["#E8907C", "#B85240"]
+        original: ["#F8E4B5", "#DFAF5C", "#B07D32"],
+        shacha:   ["#B88354", "#7D4E28", "#4A2A11"],
+        kimchi:   ["#EB7D63", "#C24530", "#7D2315"]
       };
-      const [c1, c2] = soupGrads[state.potBroth];
+      const [c1, c2, c3] = soupGrads[state.potBroth];
 
       let html = `
         <defs>
-          <radialGradient id="soupGrad" cx="45%" cy="40%" r="60%">
+          <!-- 湯底多層徑向漸層（呈現深邃鍋感） -->
+          <radialGradient id="soupGrad" cx="42%" cy="38%" r="65%">
             <stop offset="0%" stop-color="${c1}" />
-            <stop offset="100%" stop-color="${c2}" />
+            <stop offset="65%" stop-color="${c2}" />
+            <stop offset="100%" stop-color="${c3}" />
+          </radialGradient>
+          <!-- 柔和立體陰影濾鏡 -->
+          <filter id="foodShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="1.5" dy="3" stdDeviation="2.5" flood-color="#2D1B0E" flood-opacity="0.38" />
+          </filter>
+          <!-- 意麵立體漸層 -->
+          <linearGradient id="noodleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#FFE6A3" />
+            <stop offset="50%" stop-color="#E6B455" />
+            <stop offset="100%" stop-color="#B88228" />
+          </linearGradient>
+          <!-- 鮮蝦立體漸層 -->
+          <linearGradient id="shrimpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FF9A7D" />
+            <stop offset="55%" stop-color="#E85A3C" />
+            <stop offset="100%" stop-color="#A62D16" />
+          </linearGradient>
+          <!-- 青菜立體漸層 -->
+          <linearGradient id="vegGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8CCB8E" />
+            <stop offset="60%" stop-color="#4B874F" />
+            <stop offset="100%" stop-color="#2B592F" />
+          </linearGradient>
+          <!-- 豬肉立體漸層 -->
+          <linearGradient id="porkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F5D3CD" />
+            <stop offset="55%" stop-color="#D99B90" />
+            <stop offset="100%" stop-color="#A3665C" />
+          </linearGradient>
+          <!-- 牛肉立體漸層 -->
+          <linearGradient id="beefGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#AD785B" />
+            <stop offset="55%" stop-color="#7A4930" />
+            <stop offset="100%" stop-color="#4A2817" />
+          </linearGradient>
+          <!-- 蛋花立體漸層 -->
+          <radialGradient id="eggGrad" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#FFF5BA" />
+            <stop offset="65%" stop-color="#F5CE42" />
+            <stop offset="100%" stop-color="#C9981A" />
           </radialGradient>
         </defs>
+
+        <!-- 熱湯底 -->
         <circle cx="100" cy="100" r="99" fill="url(#soupGrad)" />
-        <ellipse cx="70" cy="48" rx="38" ry="12" fill="rgba(255,255,255,0.22)" transform="rotate(-18 70 48)" />
-        <!-- 滾燙冒泡動畫 -->
-        <circle class="bubble-anim" cx="148" cy="128" r="5" fill="rgba(255,255,255,0.55)" />
-        <circle class="bubble-anim" cx="52" cy="120" r="4" fill="rgba(255,255,255,0.5)" style="animation-delay:0.5s" />
-        <circle class="bubble-anim" cx="98" cy="162" r="4.5" fill="rgba(255,255,255,0.5)" style="animation-delay:1.0s" />
-        <circle class="bubble-anim" cx="132" cy="42" r="3.5" fill="rgba(255,255,255,0.45)" style="animation-delay:0.25s" />
-        <circle class="bubble-anim" cx="62" cy="70" r="3" fill="rgba(255,255,255,0.45)" style="animation-delay:0.8s" />
+        <!-- 湯面自然油光與油珠 -->
+        <ellipse cx="68" cy="44" rx="42" ry="13" fill="rgba(255,255,255,0.2)" transform="rotate(-18 68 44)" />
+        <ellipse cx="148" cy="138" rx="9" ry="5" fill="rgba(255,245,210,0.22)" />
+        <ellipse cx="42" cy="128" rx="6" ry="3.5" fill="rgba(255,245,210,0.2)" />
+        <circle cx="118" cy="36" r="4.5" fill="rgba(255,235,170,0.28)" />
+        <circle cx="88" cy="168" r="3.5" fill="rgba(255,235,170,0.25)" />
+        <!-- 滾燙冒泡 -->
+        <circle class="bubble-anim" cx="148" cy="128" r="4.5" fill="rgba(255,255,255,0.52)" />
+        <circle class="bubble-anim" cx="52" cy="120" r="3.8" fill="rgba(255,255,255,0.48)" style="animation-delay:0.5s" />
+        <circle class="bubble-anim" cx="98" cy="162" r="4.2" fill="rgba(255,255,255,0.48)" style="animation-delay:1.0s" />
+        <circle class="bubble-anim" cx="132" cy="42" r="3.2" fill="rgba(255,255,255,0.45)" style="animation-delay:0.25s" />
       `;
 
-      if (state.potBroth === "kimchi") {
+      // 沙茶顆粒 / 泡菜辣椒片
+      if (state.potBroth === "shacha") {
         html += `
-          <ellipse cx="62" cy="72" rx="10" ry="5" fill="#C95846" transform="rotate(25 62 72)" />
-          <ellipse cx="142" cy="68" rx="9" ry="4" fill="#B54938" transform="rotate(-20 142 68)" />
+          <g opacity="0.55" fill="#3B210E">
+            <circle cx="48" cy="82" r="2.2"/><circle cx="152" cy="92" r="2.6"/>
+            <circle cx="112" cy="154" r="2"/><circle cx="64" cy="146" r="2.4"/>
+            <circle cx="136" cy="58" r="1.8"/><circle cx="78" cy="52" r="2.2"/>
+          </g>
         `;
-      }
-
-      // 1. 意麵（更豐盛大份量的麵條鋪底）
-      const noodleQty = state.potItems.noodle || 0;
-      for (let i = 0; i < noodleQty; i++) {
-        const dy = i === 0 ? 0 : (i === 1 ? -10 : 10);
+      } else if (state.potBroth === "kimchi") {
         html += `
-          <g class="${i % 2 === 0 ? 'cook-pop' : 'simmer-alt'}" transform="translate(0, ${dy})">
-            <path d="M28 102 C54 70, 88 134, 118 90 C142 58, 162 118, 174 96" fill="none" stroke="#E5BE73" stroke-width="12" stroke-linecap="round"/>
-            <path d="M36 122 C66 88, 98 152, 132 108 C150 86, 162 132, 170 120" fill="none" stroke="#F0D392" stroke-width="11" stroke-linecap="round"/>
-            <path d="M44 82 C76 54, 108 112, 138 74 C154 58, 166 88, 158 98" fill="none" stroke="#D9AE5B" stroke-width="10" stroke-linecap="round"/>
-            <path d="M50 140 C80 116, 114 158, 148 132" fill="none" stroke="#F7E1B2" stroke-width="9" stroke-linecap="round"/>
-            <path d="M42 108 C66 86, 94 128, 124 94" fill="none" stroke="#FFF4D6" stroke-width="3.5" stroke-linecap="round" opacity="0.65"/>
+          <g filter="url(#foodShadow)">
+            <path d="M52 68 Q62 58 72 68 Q62 76 52 68 Z" fill="#C93B28" />
+            <path d="M134 62 Q146 54 152 66 Q140 72 134 62 Z" fill="#A82C1D" />
           </g>
         `;
       }
 
-      // 2. 青菜（依份數鋪在不同位置）
+      // 1. 意麵（立體陰影 + 油亮麵條高光）
+      const noodleQty = state.potItems.noodle || 0;
+      for (let i = 0; i < noodleQty; i++) {
+        const dy = i === 0 ? 0 : (i === 1 ? -9 : 9);
+        html += `
+          <g class="${i % 2 === 0 ? 'cook-pop' : 'simmer-alt'}" filter="url(#foodShadow)" transform="translate(0, ${dy})">
+            <path d="M26 102 C54 68, 88 134, 118 88 C142 56, 164 118, 176 96" fill="none" stroke="url(#noodleGrad)" stroke-width="11" stroke-linecap="round"/>
+            <path d="M34 122 C66 86, 98 152, 132 106 C152 84, 164 132, 172 120" fill="none" stroke="url(#noodleGrad)" stroke-width="10.5" stroke-linecap="round"/>
+            <path d="M44 82 C76 52, 108 112, 138 72 C154 56, 168 88, 160 98" fill="none" stroke="url(#noodleGrad)" stroke-width="9.5" stroke-linecap="round"/>
+            <path d="M50 140 C80 116, 114 158, 148 132" fill="none" stroke="url(#noodleGrad)" stroke-width="8.5" stroke-linecap="round"/>
+            <!-- 麵條濕潤高光 -->
+            <path d="M30 98 C56 66, 90 128, 118 86" fill="none" stroke="rgba(255,250,225,0.62)" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M38 118 C68 86, 98 144, 130 104" fill="none" stroke="rgba(255,250,225,0.55)" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+
+      // 2. 青菜（擬真葉脈與莖部白色漸層）
       const vegOffsets = [[0, 0, 0], [42, -16, 28], [-8, 34, -22]];
       const vegQty = state.potItems.veg || 0;
       for (let i = 0; i < vegQty; i++) {
         const [ox, oy, rot] = vegOffsets[i];
         html += `
-          <g class="${i % 2 === 0 ? 'cook-pop' : 'simmer-alt'}" transform="translate(${ox},${oy}) rotate(${rot} 62 66)">
-            <path d="M28 92 C20 56, 48 32, 76 56 C64 72, 46 84, 28 92 Z" fill="#6F9A76" stroke="#4D7354" stroke-width="2"/>
-            <path d="M46 52 C50 66, 46 78, 40 86" stroke="#D5E5D7" stroke-width="3" stroke-linecap="round" fill="none"/>
-            <path d="M54 78 C68 44, 96 34, 102 62 C88 74, 72 80, 54 78 Z" fill="#82AB88" stroke="#4D7354" stroke-width="2"/>
-            <path d="M78 50 C74 62, 68 70, 60 76" stroke="#E5F0E6" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <g class="${i % 2 === 0 ? 'cook-pop' : 'simmer-alt'}" filter="url(#foodShadow)" transform="translate(${ox},${oy}) rotate(${rot} 62 66)">
+            <path d="M28 92 C18 54, 48 30, 76 54 C64 72, 46 84, 28 92 Z" fill="url(#vegGrad)" stroke="#2E5931" stroke-width="1.2"/>
+            <path d="M48 50 C50 64, 46 78, 38 88" stroke="#E8F5E9" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.9"/>
+            <path d="M48 64 Q58 60 66 58 M45 72 Q54 70 60 68" stroke="#C8E6C9" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.75"/>
+            <path d="M54 78 C68 42, 96 34, 102 62 C88 76, 72 82, 54 78 Z" fill="url(#vegGrad)" stroke="#2E5931" stroke-width="1.2"/>
+            <path d="M78 48 C74 60, 68 70, 58 76" stroke="#E8F5E9" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.9"/>
           </g>
         `;
       }
 
-      // 3. 雞蛋（大份金黃蛋花，多份鋪滿湯面）
+      // 3. 雞蛋（蛋白凝結邊緣＋金黃蛋花層次）
       const eggOffsets = [[0, 0], [18, -32], [-22, -48]];
       const eggQty = state.potItems.egg || 0;
       for (let i = 0; i < eggQty; i++) {
         const [ox, oy] = eggOffsets[i];
         html += `
-          <g class="${i % 2 === 0 ? 'simmer-alt' : 'cook-pop'}" transform="translate(${ox},${oy})">
-            <path d="M68 134 C80 118, 100 136, 112 120 C120 136, 102 154, 84 150 C68 152, 60 142, 68 134 Z" fill="#F7DA6B" opacity="0.96"/>
-            <path d="M108 144 C124 132, 144 146, 136 162 C124 170, 104 160, 108 144 Z" fill="#FFF3C9" opacity="0.94"/>
-            <path d="M40 134 C50 124, 68 132, 66 148 C56 156, 36 148, 40 134 Z" fill="#FCE38A" opacity="0.94"/>
+          <g class="${i % 2 === 0 ? 'simmer-alt' : 'cook-pop'}" filter="url(#foodShadow)" transform="translate(${ox},${oy})">
+            <!-- 蛋白半透明雲絮 -->
+            <path d="M60 134 C74 114, 104 128, 118 116 C128 136, 104 160, 82 154 C62 158, 52 144, 60 134 Z" fill="rgba(255,253,242,0.86)"/>
+            <!-- 金黃蛋黃花 -->
+            <path d="M70 134 C82 120, 98 136, 110 122 C116 136, 100 150, 84 146 C72 148, 64 140, 70 134 Z" fill="url(#eggGrad)"/>
+            <path d="M108 144 C124 132, 144 146, 136 162 C124 170, 104 160, 108 144 Z" fill="rgba(255,251,230,0.9)"/>
+            <path d="M114 146 C124 138, 136 146, 130 156 C122 162, 110 154, 114 146 Z" fill="url(#eggGrad)" opacity="0.9"/>
+            <path d="M40 134 C50 124, 68 132, 66 148 C56 156, 36 148, 40 134 Z" fill="url(#eggGrad)" opacity="0.92"/>
           </g>
         `;
       }
 
-      // 4. 豬肉片（澎湃肉片）
+      // 4. 豬肉片（油花紋理＋燙熟捲邊）
       const porkOffsets = [[0, 0, 0], [28, 22, 18], [-18, -20, -14]];
       const porkQty = state.potItems.pork || 0;
       for (let i = 0; i < porkQty; i++) {
         const [ox, oy, rot] = porkOffsets[i];
         html += `
-          <g class="cook-pop" transform="translate(${ox},${oy}) rotate(${rot} 74 108)">
-            <path d="M44 102 C64 82, 100 88, 98 112 C80 122, 48 120, 44 102 Z" fill="#E6B8AF" stroke="#BD897F" stroke-width="2"/>
-            <path d="M56 102 C72 94, 86 98, 92 108" stroke="#F8E4E0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-            <path d="M68 122 C88 106, 120 112, 116 132 C96 142, 72 138, 68 122 Z" fill="#DCAEA5" stroke="#AC7A70" stroke-width="2"/>
+          <g class="cook-pop" filter="url(#foodShadow)" transform="translate(${ox},${oy}) rotate(${rot} 74 108)">
+            <path d="M44 102 C64 82, 100 88, 98 112 C80 122, 48 120, 44 102 Z" fill="url(#porkGrad)" stroke="#9C6056" stroke-width="1.2"/>
+            <path d="M52 100 C68 92, 86 96, 94 106" stroke="#FDF2F0" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.82"/>
+            <path d="M58 110 C72 106, 82 108, 88 114" stroke="#FDF2F0" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.7"/>
+            <path d="M68 122 C88 106, 120 112, 116 132 C96 142, 72 138, 68 122 Z" fill="url(#porkGrad)" stroke="#9C6056" stroke-width="1.2"/>
+            <path d="M78 122 C94 114, 108 118, 112 126" stroke="#FDF2F0" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.78"/>
           </g>
         `;
       }
 
-      // 5. 牛肉片
+      // 5. 牛肉片（深層肉色＋細膩油花）
       const beefOffsets = [[0, 0, 0], [-28, 24, -18], [8, -28, 12]];
       const beefQty = state.potItems.beef || 0;
       for (let i = 0; i < beefQty; i++) {
         const [ox, oy, rot] = beefOffsets[i];
         html += `
-          <g class="simmer-alt" transform="translate(${ox},${oy}) rotate(${rot} 128 108)">
-            <path d="M108 94 C128 74, 164 84, 162 108 C142 118, 112 114, 108 94 Z" fill="#996B52" stroke="#6E4935" stroke-width="2"/>
-            <path d="M120 94 C134 86, 148 92, 154 102" stroke="#D1AA94" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <path d="M96 118 C114 100, 148 106, 144 128 C124 138, 100 132, 96 118 Z" fill="#8A5E47" stroke="#5E3C2B" stroke-width="2"/>
+          <g class="simmer-alt" filter="url(#foodShadow)" transform="translate(${ox},${oy}) rotate(${rot} 128 108)">
+            <path d="M108 94 C128 74, 164 84, 162 108 C142 118, 112 114, 108 94 Z" fill="url(#beefGrad)" stroke="#422414" stroke-width="1.2"/>
+            <path d="M116 94 C132 86, 148 90, 156 102" stroke="#E0C3B0" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.75"/>
+            <path d="M124 106 C138 102, 148 104, 154 110" stroke="#D1AA94" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.6"/>
+            <path d="M96 118 C114 100, 148 106, 144 128 C124 138, 100 132, 96 118 Z" fill="url(#beefGrad)" stroke="#422414" stroke-width="1.2"/>
           </g>
         `;
       }
 
-      // 6. 鮮蝦（紅通通大隻熟蝦）
+      // 6. 鮮蝦（殼紋分節、高光與尾扇）
       const shrimpPos = [[104, 42, 14], [48, 86, -42], [116, 102, 78]];
       const shrimpQty = state.potItems.shrimp || 0;
       for (let i = 0; i < shrimpQty; i++) {
         const [sx, sy, rot] = shrimpPos[i];
         html += `
-          <g class="${i % 2 === 0 ? 'cook-pop' : 'simmer-alt'}" transform="translate(${sx},${sy}) rotate(${rot}) scale(1.12)">
-            <path d="M10 34 C4 12, 34 -2, 52 14 C60 22, 58 34, 48 36 C42 36, 42 26, 36 22 C28 16, 20 26, 18 36 Z" fill="#E88068" stroke="#B8533E" stroke-width="2"/>
-            <path d="M22 10 L26 22 M34 6 L34 20 M46 12 L40 24" stroke="#FFE9E3" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M10 34 L2 44 M14 35 L10 46" stroke="#B8533E" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="48" cy="24" r="2.2" fill="#3D352E"/>
+          <g class="${i % 2 === 0 ? 'cook-pop' : 'simmer-alt'}" filter="url(#foodShadow)" transform="translate(${sx},${sy}) rotate(${rot}) scale(1.12)">
+            <!-- 蝦尾扇 -->
+            <path d="M10 34 L-2 46 Q6 48 12 38 Z" fill="#C93A22" />
+            <path d="M14 35 L10 49 Q18 46 18 36 Z" fill="#B02C16" />
+            <!-- 蝦身 -->
+            <path d="M10 34 C4 12, 34 -2, 52 14 C60 22, 58 34, 48 36 C42 36, 42 26, 36 22 C28 16, 20 26, 18 36 Z" fill="url(#shrimpGrad)" stroke="#9C2A16" stroke-width="1.2"/>
+            <!-- 蝦殼節紋與光澤 -->
+            <path d="M22 10 L26 22 M34 6 L34 20 M45 11 L40 24" stroke="#FFE9E3" stroke-width="2.2" stroke-linecap="round" opacity="0.88"/>
+            <path d="M18 14 C28 4, 44 6, 52 16" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round"/>
+            <!-- 蝦眼 -->
+            <circle cx="48" cy="24" r="2.2" fill="#211A15"/>
+            <circle cx="48.8" cy="23.2" r="0.7" fill="#FFFFFF"/>
           </g>
         `;
       }
 
       svg.innerHTML = html;
 
-      // 更新鍋底份數小提示
       const parts = [BROTH_INFO[state.potBroth].name + "湯"];
       Object.entries(state.potItems).forEach(([k, q]) => {
         parts.push(`${ITEM_NAME[k]}×${q}`);
@@ -1013,18 +1065,11 @@
 
     function spawnOrder() {
       const emoji = CUST_EMOJIS[Math.floor(Math.random() * CUST_EMOJIS.length)];
-      // 客人一次點 1～2 碗（45% 機率點 2 碗大單）
       const bowlCount = Math.random() < 0.45 ? 2 : 1;
       const bowls = [];
       for (let i = 0; i < bowlCount; i++) bowls.push(generateBowl());
 
-      const order = {
-        id: state.nextId++,
-        emoji,
-        bowls,
-        currentBowlIdx: 0,
-        patience: 100
-      };
+      const order = { id: state.nextId++, emoji, bowls, currentBowlIdx: 0, patience: 100 };
       state.orders.push(order);
       if (!state.selectedOrderId) state.selectedOrderId = order.id;
       renderOrders();
