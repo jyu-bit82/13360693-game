@@ -55,28 +55,10 @@
       background: #FFFDF9;
       box-shadow: inset 0 0 0 2px #FFFDF9, inset 0 0 0 3px rgba(200, 169, 134, 0.35);
     }
-    .brand-icon {
-      font-size: 1.35rem;
-      filter: drop-shadow(0 2px 4px rgba(176, 137, 104, 0.25));
-    }
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.15;
-    }
-    .brand-main {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: 3px;
-      color: #3D332B;
-    }
-    .brand-sub {
-      font-size: 0.65rem;
-      letter-spacing: 2.5px;
-      color: #A6927D;
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
+    .brand-icon { font-size: 1.35rem; filter: drop-shadow(0 2px 4px rgba(176, 137, 104, 0.25)); }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-main { font-size: 1.25rem; font-weight: 700; letter-spacing: 3px; color: #3D332B; }
+    .brand-sub { font-size: 0.65rem; letter-spacing: 2.5px; color: #A6927D; text-transform: uppercase; margin-top: 2px; }
     .hud {
       display: flex;
       gap: 14px;
@@ -91,10 +73,10 @@
     }
     .hud span { color: #3D332B; font-weight: 800; }
 
-    /* 2. 精緻店面客區（拱門窗景 + 暖光吊燈 + 植栽 + 黑板菜單） */
+    /* 2. 精緻店面客區 */
     .customer-window {
       flex: 1;
-      min-height: 265px;
+      min-height: 270px;
       background-color: #F4EDE4;
       background-image:
         linear-gradient(to right, rgba(215, 202, 187, 0.32) 1px, transparent 1px),
@@ -108,7 +90,6 @@
       position: relative;
       overflow: hidden;
     }
-    /* 柔和陽光斜射 */
     .customer-window::before {
       content: "";
       position: absolute;
@@ -117,7 +98,6 @@
       pointer-events: none;
       z-index: 1;
     }
-    /* 裝飾拱門窗 */
     .arch-window {
       position: absolute;
       top: 18px;
@@ -140,7 +120,6 @@
       transform: translateX(-50%);
       background: #FFFFFF;
     }
-    /* 兩側小吊燈 */
     .pendant-light {
       position: absolute;
       top: 0;
@@ -161,7 +140,6 @@
       border: 1.5px solid #D4BC9F;
       box-shadow: 0 8px 22px rgba(255, 214, 150, 0.55);
     }
-    /* 左側小菜單板 & 右側小植栽 */
     .deco-menu {
       position: absolute;
       left: 16px;
@@ -199,7 +177,7 @@
       align-items: center;
       cursor: pointer;
       transition: transform 0.2s ease;
-      width: 235px;
+      width: 248px;
       position: relative;
       z-index: 3;
     }
@@ -235,11 +213,20 @@
     .bubble-top {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-weight: 700;
-      font-size: 0.78rem;
-      letter-spacing: 0.8px;
+      font-size: 0.76rem;
+      letter-spacing: 0.6px;
       color: #8E7B68;
       margin-bottom: 6px;
+    }
+    .bowl-count-pill {
+      background: #E8DCCD;
+      color: #5C4E40;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
     }
     .bubble-price { color: #6E8571; font-weight: 800; }
     .order-icons {
@@ -249,15 +236,29 @@
       flex-wrap: wrap;
     }
     .req-badge {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 31px;
-      height: 31px;
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
       font-size: 1.3rem;
       background: #FAF6F0;
       border: 1px solid #E6D8C8;
+    }
+    .qty-tag {
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      background: #B8926A;
+      color: #FFFFFF;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 999px;
+      line-height: 1.1;
+      border: 1px solid #FFF;
     }
     .req-broth-dot {
       display: inline-flex;
@@ -284,7 +285,7 @@
       margin-bottom: -4px;
     }
 
-    /* 3. 實木吧檯邊緣（帶香檳金細飾條） */
+    /* 3. 實木吧檯 */
     .wood-counter {
       height: 24px;
       background: linear-gradient(180deg, #E7D2BC 0%, #CFAF90 100%);
@@ -316,7 +317,7 @@
     .stove-area {
       background: linear-gradient(180deg, #FFFFFF 0%, #FBF7F2 100%);
       border-radius: 24px;
-      padding: 22px 14px;
+      padding: 22px 14px 16px;
       border: 1.5px solid #E6D8C8;
       box-shadow: 0 10px 28px rgba(74, 63, 53, 0.06);
       display: flex;
@@ -325,8 +326,8 @@
       position: relative;
     }
     .burner-ring {
-      width: 248px;
-      height: 248px;
+      width: 252px;
+      height: 252px;
       border-radius: 50%;
       background: #F4EDE4;
       display: flex;
@@ -341,7 +342,6 @@
       border-color: #C8A074;
       box-shadow: 0 0 28px rgba(212, 163, 115, 0.45), inset 0 0 14px rgba(212, 163, 115, 0.25);
     }
-    /* 砂鍋雙耳 */
     .pot-handle {
       position: absolute;
       width: 26px;
@@ -359,7 +359,7 @@
 
     .steam {
       position: absolute;
-      top: 6px;
+      top: 4px;
       font-size: 1.7rem;
       opacity: 0.7;
       animation: steamUp 2s infinite ease-in-out;
@@ -374,8 +374,8 @@
 
     .pot-box {
       position: relative;
-      width: 218px;
-      height: 218px;
+      width: 222px;
+      height: 222px;
       border-radius: 50%;
       background: #E9E0D5;
       border: 10px solid #FFFDF9;
@@ -405,26 +405,45 @@
       pointer-events: none;
       z-index: 3;
     }
-    #bowlSvg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      pointer-events: none;
+    .pot-summary {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: #7D6B5A;
+      min-height: 20px;
+      text-align: center;
+      font-weight: 600;
     }
+    #bowlSvg { width: 100%; height: 100%; display: block; pointer-events: none; }
+
+    /* 鍋內食材動態沸騰與泡泡動畫 */
     .cook-pop {
       transform-origin: center;
-      animation: cookIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: cookIn 0.35s cubic-bezier(0.22, 1, 0.36, 1), simmerFloat 2.8s infinite ease-in-out 0.35s;
+    }
+    .simmer-alt {
+      transform-origin: center;
+      animation: cookIn 0.35s cubic-bezier(0.22, 1, 0.36, 1), simmerFloatAlt 3.2s infinite ease-in-out 0.35s;
     }
     @keyframes cookIn {
-      0% { opacity: 0; transform: scale(0.75); }
+      0% { opacity: 0; transform: scale(0.7); }
       100% { opacity: 1; transform: scale(1); }
     }
+    @keyframes simmerFloat {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(0.8px, -1.6px) rotate(1deg); }
+    }
+    @keyframes simmerFloatAlt {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(-1px, -1.4px) rotate(-1.2deg); }
+    }
     .bubble-anim {
-      animation: bubbleRise 1.8s infinite ease-in-out;
+      animation: bubbleRise 1.5s infinite ease-in-out;
+      transform-origin: center;
     }
     @keyframes bubbleRise {
-      0%, 100% { opacity: 0.25; transform: scale(0.8); }
-      50% { opacity: 0.65; transform: scale(1.2); }
+      0% { opacity: 0; transform: scale(0.4); }
+      45% { opacity: 0.7; transform: scale(1.15); }
+      100% { opacity: 0; transform: scale(1.55); }
     }
 
     /* 右邊：精緻備料托盤 */
@@ -445,12 +464,7 @@
       align-items: center;
       gap: 6px;
     }
-    .tray-label::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: #DECFC0;
-    }
+    .tray-label::after { content: ""; flex: 1; height: 1px; background: #DECFC0; }
     .ingredients-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -479,22 +493,12 @@
     }
     .drag-item:active { cursor: grabbing; }
     .drag-item .food-pic { font-size: 2.05rem; line-height: 1; pointer-events: none; }
-    .drag-item .food-name {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #5C4E40;
-      letter-spacing: 0.5px;
-      pointer-events: none;
-    }
+    .drag-item .food-name { font-size: 0.76rem; font-weight: 700; color: #5C4E40; letter-spacing: 0.5px; pointer-events: none; }
     .drag-item.broth-original { background: linear-gradient(180deg, #FFFDF5 0%, #FBF3DF 100%); border-color: #E3C992; }
     .drag-item.broth-shacha   { background: linear-gradient(180deg, #FAF4ED 0%, #EFE2D3 100%); border-color: #C7A889; }
     .drag-item.broth-kimchi   { background: linear-gradient(180deg, #FFF7F5 0%, #F8E3DF 100%); border-color: #DCA79D; }
 
-    .actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 6px;
-    }
+    .actions { display: flex; gap: 10px; margin-top: 6px; }
     .btn-primary, .btn-danger, .btn-start {
       border: none;
       border-radius: 14px;
@@ -505,23 +509,11 @@
       cursor: pointer;
       color: #fff;
       flex: 1;
-      transition: opacity 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+      transition: opacity 0.15s ease, transform 0.1s ease;
     }
-    .btn-primary {
-      background: linear-gradient(180deg, #839785 0%, #6F8271 100%);
-      box-shadow: 0 4px 12px rgba(111, 130, 113, 0.3);
-    }
-    .btn-danger {
-      background: linear-gradient(180deg, #CE948B 0%, #BA7E75 100%);
-      box-shadow: 0 4px 12px rgba(186, 126, 117, 0.28);
-    }
-    .btn-start {
-      background: linear-gradient(180deg, #BC9673 0%, #A67F5C 100%);
-      font-size: 1.05rem;
-      padding: 14px 40px;
-      border-radius: 999px;
-      box-shadow: 0 8px 20px rgba(166, 127, 92, 0.32);
-    }
+    .btn-primary { background: linear-gradient(180deg, #839785 0%, #6F8271 100%); box-shadow: 0 4px 12px rgba(111, 130, 113, 0.3); }
+    .btn-danger  { background: linear-gradient(180deg, #CE948B 0%, #BA7E75 100%); box-shadow: 0 4px 12px rgba(186, 126, 117, 0.28); }
+    .btn-start   { background: linear-gradient(180deg, #BC9673 0%, #A67F5C 100%); font-size: 1.05rem; padding: 14px 40px; border-radius: 999px; box-shadow: 0 8px 20px rgba(166, 127, 92, 0.32); }
     .btn-primary:hover, .btn-danger:hover, .btn-start:hover { opacity: 0.93; }
     .btn-primary:active, .btn-danger:active { transform: scale(0.97); }
 
@@ -563,16 +555,11 @@
       border: 2px solid #C8A986;
       border-radius: 28px;
       padding: 34px 30px;
-      max-width: 410px;
+      max-width: 420px;
       text-align: center;
       box-shadow: 0 22px 54px rgba(74, 63, 53, 0.2), inset 0 0 0 4px #FAF6F0, inset 0 0 0 5px rgba(200, 169, 134, 0.3);
     }
-    .modal h2 {
-      margin: 0 0 10px;
-      font-size: 1.45rem;
-      letter-spacing: 2.5px;
-      color: #3D332B;
-    }
+    .modal h2 { margin: 0 0 10px; font-size: 1.45rem; letter-spacing: 2.5px; color: #3D332B; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -595,16 +582,16 @@
       </div>
     </div>
 
-    <div class="customer-window" id="orderAreaWrapper">
+    <div class="customer-window">
       <div class="arch-window"></div>
       <div class="pendant-light left"><div class="cord"></div><div class="shade"></div></div>
       <div class="pendant-light right"><div class="cord"></div><div class="shade"></div></div>
       <div class="deco-menu">
         <b>MENU</b>
-        原味鍋燒 · $85<br>
-        沙茶牛肉 · $110<br>
-        泡菜豬肉 · $105<br>
-        海鮮總匯 · $120
+        原味鍋燒 · $85+<br>
+        沙茶牛肉 · $110+<br>
+        泡菜豬肉 · $105+<br>
+        加料 / 多碗可選
       </div>
       <div class="deco-plant">🪴</div>
       <div id="orderArea" style="display:flex; justify-content:space-around; align-items:flex-end; width:100%; gap:12px;"></div>
@@ -624,9 +611,10 @@
             <svg id="bowlSvg" viewBox="0 0 200 200"></svg>
           </div>
         </div>
+        <div class="pot-summary" id="potSummary"></div>
       </div>
 
-      <!-- 右：備料盤（附中文名稱） -->
+      <!-- 右：備料盤（可重複拖曳加料） -->
       <div class="prep-station">
         <div class="tray-label">01 · 高湯底</div>
         <div class="ingredients-grid">
@@ -644,7 +632,7 @@
           </div>
         </div>
 
-        <div class="tray-label">02 · 配料區</div>
+        <div class="tray-label">02 · 配料區（可重複拖曳加多份）</div>
         <div class="ingredients-grid">
           <div class="drag-item" data-type="item" data-id="noodle" data-icon="🍜">
             <span class="food-pic">🍜</span>
@@ -685,10 +673,10 @@
   <div class="overlay" id="overlay">
     <div class="modal">
       <h2 id="modalTitle">JY 鍋燒麵店</h2>
-      <p id="modalDesc" style="line-height:1.85; color:#6B5E51; font-size:0.95rem; margin-bottom:24px;">
-        1. 點選一位客人的點餐氣泡<br>
-        2. <b>拖曳高湯與配料</b>放進金邊砂鍋熬煮<br>
-        3. 配料完成後按下「<b>起鍋上菜</b>」<br>
+      <p id="modalDesc" style="line-height:1.85; color:#6B5E51; font-size:0.94rem; margin-bottom:24px;">
+        1. 點選一位客人的點餐氣泡（客人可能一次點<b>多碗</b>！）<br>
+        2. <b>拖曳高湯與配料</b>進砂鍋，標記 <b>×2</b> 代表要拖曳 <b>2 份</b><br>
+        3. 配料正確後按下「<b>起鍋上菜</b>」<br>
         限時 <b>90 秒</b>，一起衝高今日營業額
       </p>
       <button class="btn-start" onclick="startGame()">開始營業</button>
@@ -697,27 +685,21 @@
 
   <script>
     const BROTH_INFO = {
-      original: { icon: "🥣", color: "#D4B483" },
-      shacha:   { icon: "🟤", color: "#9C7A5B" },
-      kimchi:   { icon: "🌶️", color: "#C97D6E" }
+      original: { icon: "🥣", name: "原味", color: "#D4B483" },
+      shacha:   { icon: "🟤", name: "沙茶", color: "#9C7A5B" },
+      kimchi:   { icon: "🌶️", name: "泡菜", color: "#C97D6E" }
     };
     const ITEM_ICON = {
-      noodle: "🍜",
-      egg:    "🥚",
-      veg:    "🥬",
-      shrimp: "🦐",
-      pork:   "🥓",
-      beef:   "🥩"
+      noodle: "🍜", egg: "🥚", veg: "🥬",
+      shrimp: "🦐", pork: "🥓", beef: "🥩"
     };
-    const RECIPES = [
-      { price: 85,  broth: "original", items: ["noodle", "egg", "veg"] },
-      { price: 110, broth: "shacha",   items: ["noodle", "beef", "veg", "egg"] },
-      { price: 105, broth: "kimchi",   items: ["noodle", "pork", "veg"] },
-      { price: 120, broth: "original", items: ["noodle", "shrimp", "egg", "veg"] },
-      { price: 115, broth: "shacha",   items: ["noodle", "shrimp", "veg"] },
-      { price: 130, broth: "kimchi",   items: ["noodle", "beef", "shrimp", "egg"] }
-    ];
+    const ITEM_NAME = {
+      noodle: "意麵", egg: "蛋花", veg: "青菜",
+      shrimp: "鮮蝦", pork: "豬肉", beef: "牛肉"
+    };
     const CUST_EMOJIS = ["👨", "👩", "🧑", "👴", "👵", "🧑‍🎓", "👷"];
+    const BROTH_KEYS = ["original", "shacha", "kimchi"];
+    const TOPPING_KEYS = ["egg", "veg", "shrimp", "pork", "beef"];
 
     let state = {
       timeLeft: 90,
@@ -727,12 +709,30 @@
       orders: [],
       selectedOrderId: null,
       potBroth: null,
-      potItems: [],
+      potItems: {}, // { noodle: 1, egg: 2, ... }
       nextId: 1,
       timer: null,
       tickTimer: null,
       running: false
     };
+
+    /* --- 隨機產生一碗麵（支援多份配料） --- */
+    function generateBowl() {
+      const broth = BROTH_KEYS[Math.floor(Math.random() * BROTH_KEYS.length)];
+      const items = { noodle: 1 };
+      const pickCount = 2 + Math.floor(Math.random() * 2); // 2~3 種配料
+      const shuffled = [...TOPPING_KEYS].sort(() => Math.random() - 0.5);
+      let price = 65;
+
+      for (let i = 0; i < pickCount; i++) {
+        const key = shuffled[i];
+        // 45% 機率點 2 份
+        const qty = Math.random() < 0.45 ? 2 : 1;
+        items[key] = qty;
+        price += (key === "shrimp" || key === "beef" ? 25 : 15) * qty;
+      }
+      return { broth, items, price };
+    }
 
     /* --- 拖曳控制 --- */
     let activeDrag = null;
@@ -781,40 +781,38 @@
     function dropIntoPot(item) {
       if (item.type === "broth") {
         state.potBroth = item.id;
-        showMsg("高湯已倒入砂鍋，開始加熱中");
+        showMsg(`已倒入${BROTH_INFO[item.id].name}高湯，咕嚕咕嚕加熱中`);
       } else {
         if (!state.potBroth) {
-          showMsg("請先將高湯底拖曳進鍋中");
+          showMsg("請先將高湯底拖曳進砂鍋喔");
           return;
         }
-        if (!state.potItems.includes(item.id)) {
-          state.potItems.push(item.id);
-          const cookMsgs = {
-            noodle: "意麵下鍋囉",
-            egg:    "蛋花在熱湯裡散開了",
-            veg:    "加入翠綠青菜",
-            shrimp: "鮮蝦煮熟了",
-            pork:   "豬肉片涮好了",
-            beef:   "牛肉片鋪上去了"
-          };
-          showMsg(cookMsgs[item.id] || "配料已加入");
+        const cur = state.potItems[item.id] || 0;
+        if (cur >= 3) {
+          showMsg(`${ITEM_NAME[item.id]}已經滿 3 份啦！`);
+          return;
         }
+        state.potItems[item.id] = cur + 1;
+        const count = state.potItems[item.id];
+        showMsg(`加入第 ${count} 份${ITEM_NAME[item.id]}！`);
       }
       renderPot();
     }
 
-    /* --- 繪製真的像一碗麵的 SVG 鍋子內容 --- */
+    /* --- 繪製料滿滿且會沸騰浮動的動態 SVG 鍋子 --- */
     function renderPot() {
       const svg = document.getElementById("bowlSvg");
       const hint = document.getElementById("potHint");
       const steam = document.getElementById("steamEffect");
       const burner = document.getElementById("burnerRing");
+      const summary = document.getElementById("potSummary");
 
       if (!state.potBroth) {
         hint.style.display = "block";
         steam.style.display = "none";
         burner.classList.remove("fire-on");
         svg.innerHTML = "";
+        summary.innerText = "";
         return;
       }
 
@@ -823,7 +821,7 @@
       burner.classList.add("fire-on");
 
       const soupGrads = {
-        original: ["#F6E3BA", "#D8B375"],
+        original: ["#F7E5BE", "#D8B375"],
         shacha:   ["#BA8B63", "#785233"],
         kimchi:   ["#E8907C", "#B85240"]
       };
@@ -836,76 +834,102 @@
             <stop offset="100%" stop-color="${c2}" />
           </radialGradient>
         </defs>
-        <circle cx="100" cy="100" r="98" fill="url(#soupGrad)" />
-        <ellipse cx="70" cy="52" rx="34" ry="12" fill="rgba(255,255,255,0.25)" transform="rotate(-18 70 52)" />
-        <circle class="bubble-anim" cx="145" cy="128" r="4" fill="rgba(255,255,255,0.5)" />
-        <circle class="bubble-anim" cx="54" cy="122" r="3" fill="rgba(255,255,255,0.45)" style="animation-delay:0.6s" />
+        <circle cx="100" cy="100" r="99" fill="url(#soupGrad)" />
+        <ellipse cx="70" cy="48" rx="38" ry="12" fill="rgba(255,255,255,0.22)" transform="rotate(-18 70 48)" />
+        <!-- 滾燙冒泡動畫 -->
+        <circle class="bubble-anim" cx="148" cy="128" r="5" fill="rgba(255,255,255,0.55)" />
+        <circle class="bubble-anim" cx="52" cy="120" r="4" fill="rgba(255,255,255,0.5)" style="animation-delay:0.5s" />
+        <circle class="bubble-anim" cx="98" cy="162" r="4.5" fill="rgba(255,255,255,0.5)" style="animation-delay:1.0s" />
+        <circle class="bubble-anim" cx="132" cy="42" r="3.5" fill="rgba(255,255,255,0.45)" style="animation-delay:0.25s" />
+        <circle class="bubble-anim" cx="62" cy="70" r="3" fill="rgba(255,255,255,0.45)" style="animation-delay:0.8s" />
       `;
 
       if (state.potBroth === "kimchi") {
         html += `
-          <ellipse cx="62" cy="70" rx="9" ry="5" fill="#C95846" transform="rotate(25 62 70)" />
-          <ellipse cx="142" cy="68" rx="8" ry="4" fill="#B54938" transform="rotate(-20 142 68)" />
+          <ellipse cx="62" cy="72" rx="10" ry="5" fill="#C95846" transform="rotate(25 62 72)" />
+          <ellipse cx="142" cy="68" rx="9" ry="4" fill="#B54938" transform="rotate(-20 142 68)" />
         `;
       }
 
-      if (state.potItems.includes("noodle")) {
+      // 1. 意麵（更豐盛大份量的麵條鋪底）
+      const noodleQty = state.potItems.noodle || 0;
+      for (let i = 0; i < noodleQty; i++) {
+        const dy = i === 0 ? 0 : (i === 1 ? -10 : 10);
         html += `
-          <g class="cook-pop">
-            <path d="M40 105 C60 80, 90 130, 115 95 C135 70, 155 115, 162 100" fill="none" stroke="#E5BE73" stroke-width="11" stroke-linecap="round"/>
-            <path d="M46 122 C72 95, 98 148, 128 112 C145 92, 155 128, 160 120" fill="none" stroke="#F0D392" stroke-width="10" stroke-linecap="round"/>
-            <path d="M55 88 C80 65, 105 110, 132 82 C145 68, 156 90, 150 96" fill="none" stroke="#D9AE5B" stroke-width="9" stroke-linecap="round"/>
-            <path d="M62 136 C85 118, 112 152, 140 132" fill="none" stroke="#F7E1B2" stroke-width="8" stroke-linecap="round"/>
-            <path d="M48 110 C68 92, 92 128, 118 98" fill="none" stroke="#FFF4D6" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+          <g class="${i % 2 === 0 ? 'cook-pop' : 'simmer-alt'}" transform="translate(0, ${dy})">
+            <path d="M28 102 C54 70, 88 134, 118 90 C142 58, 162 118, 174 96" fill="none" stroke="#E5BE73" stroke-width="12" stroke-linecap="round"/>
+            <path d="M36 122 C66 88, 98 152, 132 108 C150 86, 162 132, 170 120" fill="none" stroke="#F0D392" stroke-width="11" stroke-linecap="round"/>
+            <path d="M44 82 C76 54, 108 112, 138 74 C154 58, 166 88, 158 98" fill="none" stroke="#D9AE5B" stroke-width="10" stroke-linecap="round"/>
+            <path d="M50 140 C80 116, 114 158, 148 132" fill="none" stroke="#F7E1B2" stroke-width="9" stroke-linecap="round"/>
+            <path d="M42 108 C66 86, 94 128, 124 94" fill="none" stroke="#FFF4D6" stroke-width="3.5" stroke-linecap="round" opacity="0.65"/>
           </g>
         `;
       }
 
-      if (state.potItems.includes("veg")) {
+      // 2. 青菜（依份數鋪在不同位置）
+      const vegOffsets = [[0, 0, 0], [42, -16, 28], [-8, 34, -22]];
+      const vegQty = state.potItems.veg || 0;
+      for (let i = 0; i < vegQty; i++) {
+        const [ox, oy, rot] = vegOffsets[i];
         html += `
-          <g class="cook-pop">
-            <path d="M35 88 C28 58, 52 38, 76 58 C65 72, 50 82, 35 88 Z" fill="#6F9A76" stroke="#537A5A" stroke-width="2"/>
-            <path d="M52 55 C55 68, 52 78, 46 84" stroke="#D5E5D7" stroke-width="3" stroke-linecap="round" fill="none"/>
-            <path d="M56 76 C68 48, 92 38, 98 62 C86 72, 72 78, 56 76 Z" fill="#82AB88" stroke="#537A5A" stroke-width="2"/>
-            <path d="M78 52 C74 62, 68 70, 62 74" stroke="#E5F0E6" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <g class="${i % 2 === 0 ? 'cook-pop' : 'simmer-alt'}" transform="translate(${ox},${oy}) rotate(${rot} 62 66)">
+            <path d="M28 92 C20 56, 48 32, 76 56 C64 72, 46 84, 28 92 Z" fill="#6F9A76" stroke="#4D7354" stroke-width="2"/>
+            <path d="M46 52 C50 66, 46 78, 40 86" stroke="#D5E5D7" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M54 78 C68 44, 96 34, 102 62 C88 74, 72 80, 54 78 Z" fill="#82AB88" stroke="#4D7354" stroke-width="2"/>
+            <path d="M78 50 C74 62, 68 70, 60 76" stroke="#E5F0E6" stroke-width="2.5" stroke-linecap="round" fill="none"/>
           </g>
         `;
       }
 
-      if (state.potItems.includes("egg")) {
+      // 3. 雞蛋（大份金黃蛋花，多份鋪滿湯面）
+      const eggOffsets = [[0, 0], [18, -32], [-22, -48]];
+      const eggQty = state.potItems.egg || 0;
+      for (let i = 0; i < eggQty; i++) {
+        const [ox, oy] = eggOffsets[i];
         html += `
-          <g class="cook-pop">
-            <path d="M74 134 C82 122, 98 136, 108 124 C114 136, 100 150, 86 146 C74 148, 68 140, 74 134 Z" fill="#F7DA6B" opacity="0.96"/>
-            <path d="M110 144 C122 134, 138 146, 132 158 C122 164, 106 156, 110 144 Z" fill="#FFF3C9" opacity="0.92"/>
-            <path d="M46 136 C54 128, 68 134, 66 146 C58 152, 42 146, 46 136 Z" fill="#FCE38A" opacity="0.92"/>
-            <path d="M108 62 C118 54, 132 60, 128 70 C118 74, 104 68, 108 62 Z" fill="#FFF9E3" opacity="0.88"/>
+          <g class="${i % 2 === 0 ? 'simmer-alt' : 'cook-pop'}" transform="translate(${ox},${oy})">
+            <path d="M68 134 C80 118, 100 136, 112 120 C120 136, 102 154, 84 150 C68 152, 60 142, 68 134 Z" fill="#F7DA6B" opacity="0.96"/>
+            <path d="M108 144 C124 132, 144 146, 136 162 C124 170, 104 160, 108 144 Z" fill="#FFF3C9" opacity="0.94"/>
+            <path d="M40 134 C50 124, 68 132, 66 148 C56 156, 36 148, 40 134 Z" fill="#FCE38A" opacity="0.94"/>
           </g>
         `;
       }
 
-      if (state.potItems.includes("pork")) {
+      // 4. 豬肉片（澎湃肉片）
+      const porkOffsets = [[0, 0, 0], [28, 22, 18], [-18, -20, -14]];
+      const porkQty = state.potItems.pork || 0;
+      for (let i = 0; i < porkQty; i++) {
+        const [ox, oy, rot] = porkOffsets[i];
         html += `
-          <g class="cook-pop">
-            <path d="M52 102 C68 86, 98 92, 96 110 C82 118, 56 116, 52 102 Z" fill="#E6B8AF" stroke="#BD897F" stroke-width="2"/>
-            <path d="M62 102 C74 96, 86 100, 90 108" stroke="#F8E4E0" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <path d="M74 120 C90 106, 118 112, 114 128 C98 136, 78 132, 74 120 Z" fill="#DCAEA5" stroke="#AC7A70" stroke-width="2"/>
+          <g class="cook-pop" transform="translate(${ox},${oy}) rotate(${rot} 74 108)">
+            <path d="M44 102 C64 82, 100 88, 98 112 C80 122, 48 120, 44 102 Z" fill="#E6B8AF" stroke="#BD897F" stroke-width="2"/>
+            <path d="M56 102 C72 94, 86 98, 92 108" stroke="#F8E4E0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <path d="M68 122 C88 106, 120 112, 116 132 C96 142, 72 138, 68 122 Z" fill="#DCAEA5" stroke="#AC7A70" stroke-width="2"/>
           </g>
         `;
       }
 
-      if (state.potItems.includes("beef")) {
+      // 5. 牛肉片
+      const beefOffsets = [[0, 0, 0], [-28, 24, -18], [8, -28, 12]];
+      const beefQty = state.potItems.beef || 0;
+      for (let i = 0; i < beefQty; i++) {
+        const [ox, oy, rot] = beefOffsets[i];
         html += `
-          <g class="cook-pop">
-            <path d="M112 96 C128 80, 158 88, 156 106 C140 114, 116 112, 112 96 Z" fill="#996B52" stroke="#6E4935" stroke-width="2"/>
-            <path d="M122 96 C134 90, 146 94, 150 102" stroke="#D1AA94" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            <path d="M100 116 C116 102, 144 108, 140 124 C124 132, 104 128, 100 116 Z" fill="#8A5E47" stroke="#5E3C2B" stroke-width="2"/>
+          <g class="simmer-alt" transform="translate(${ox},${oy}) rotate(${rot} 128 108)">
+            <path d="M108 94 C128 74, 164 84, 162 108 C142 118, 112 114, 108 94 Z" fill="#996B52" stroke="#6E4935" stroke-width="2"/>
+            <path d="M120 94 C134 86, 148 92, 154 102" stroke="#D1AA94" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M96 118 C114 100, 148 106, 144 128 C124 138, 100 132, 96 118 Z" fill="#8A5E47" stroke="#5E3C2B" stroke-width="2"/>
           </g>
         `;
       }
 
-      if (state.potItems.includes("shrimp")) {
+      // 6. 鮮蝦（紅通通大隻熟蝦）
+      const shrimpPos = [[104, 42, 14], [48, 86, -42], [116, 102, 78]];
+      const shrimpQty = state.potItems.shrimp || 0;
+      for (let i = 0; i < shrimpQty; i++) {
+        const [sx, sy, rot] = shrimpPos[i];
         html += `
-          <g class="cook-pop" transform="translate(106, 46) rotate(12)">
+          <g class="${i % 2 === 0 ? 'cook-pop' : 'simmer-alt'}" transform="translate(${sx},${sy}) rotate(${rot}) scale(1.12)">
             <path d="M10 34 C4 12, 34 -2, 52 14 C60 22, 58 34, 48 36 C42 36, 42 26, 36 22 C28 16, 20 26, 18 36 Z" fill="#E88068" stroke="#B8533E" stroke-width="2"/>
             <path d="M22 10 L26 22 M34 6 L34 20 M46 12 L40 24" stroke="#FFE9E3" stroke-width="2.5" stroke-linecap="round"/>
             <path d="M10 34 L2 44 M14 35 L10 46" stroke="#B8533E" stroke-width="3" stroke-linecap="round"/>
@@ -915,11 +939,18 @@
       }
 
       svg.innerHTML = html;
+
+      // 更新鍋底份數小提示
+      const parts = [BROTH_INFO[state.potBroth].name + "湯"];
+      Object.entries(state.potItems).forEach(([k, q]) => {
+        parts.push(`${ITEM_NAME[k]}×${q}`);
+      });
+      summary.innerText = "鍋內：" + parts.join(" · ");
     }
 
     function clearPot() {
       state.potBroth = null;
-      state.potItems = [];
+      state.potItems = {};
       renderPot();
     }
 
@@ -952,7 +983,7 @@
 
       state.tickTimer = setInterval(() => {
         if (!state.running) return;
-        state.orders.forEach(o => o.patience -= 0.4);
+        state.orders.forEach(o => o.patience -= 0.3);
         const expired = state.orders.filter(o => o.patience <= 0);
         if (expired.length > 0) {
           state.combo = 0;
@@ -981,9 +1012,19 @@
     }
 
     function spawnOrder() {
-      const r = RECIPES[Math.floor(Math.random() * RECIPES.length)];
       const emoji = CUST_EMOJIS[Math.floor(Math.random() * CUST_EMOJIS.length)];
-      const order = { id: state.nextId++, emoji, ...r, patience: 100 };
+      // 客人一次點 1～2 碗（45% 機率點 2 碗大單）
+      const bowlCount = Math.random() < 0.45 ? 2 : 1;
+      const bowls = [];
+      for (let i = 0; i < bowlCount; i++) bowls.push(generateBowl());
+
+      const order = {
+        id: state.nextId++,
+        emoji,
+        bowls,
+        currentBowlIdx: 0,
+        patience: 100
+      };
       state.orders.push(order);
       if (!state.selectedOrderId) state.selectedOrderId = order.id;
       renderOrders();
@@ -1002,14 +1043,23 @@
         slot.className = "customer-slot" + (o.id === state.selectedOrderId ? " selected" : "");
         slot.onclick = () => selectOrder(o.id);
         const barColor = o.patience > 50 ? "#8BA38E" : o.patience > 25 ? "#D9B382" : "#C9837A";
-        const b = BROTH_INFO[o.broth];
-        const iconsHtml = o.items.map(id => `<span class="req-badge">${ITEM_ICON[id]}</span>`).join("");
+        const cur = o.bowls[o.currentBowlIdx];
+        const b = BROTH_INFO[cur.broth];
+
+        const iconsHtml = Object.entries(cur.items)
+          .map(([id, qty]) => `
+            <span class="req-badge">
+              ${ITEM_ICON[id]}
+              ${qty > 1 ? `<span class="qty-tag">×${qty}</span>` : ""}
+            </span>
+          `).join("");
 
         slot.innerHTML = `
           <div class="speech-bubble">
             <div class="bubble-top">
               <span>NO. ${o.id}</span>
-              <span class="bubble-price">$${o.price}</span>
+              ${o.bowls.length > 1 ? `<span class="bowl-count-pill">第 ${o.currentBowlIdx + 1}/${o.bowls.length} 碗</span>` : ""}
+              <span class="bubble-price">$${cur.price}</span>
             </div>
             <div class="order-icons">
               <span class="req-broth-dot" style="background:${b.color};">${b.icon}</span>
@@ -1025,6 +1075,14 @@
       });
     }
 
+    function isBowlMatch(targetItems, potItems) {
+      const keys = new Set([...Object.keys(targetItems), ...Object.keys(potItems)]);
+      for (const k of keys) {
+        if ((targetItems[k] || 0) !== (potItems[k] || 0)) return false;
+      }
+      return true;
+    }
+
     function serveOrder() {
       if (!state.running) return;
       const order = state.orders.find(o => o.id === state.selectedOrderId);
@@ -1032,25 +1090,29 @@
         showMsg("請先點選一位客人的訂單");
         return;
       }
-      const brothMatch = state.potBroth === order.broth;
-      const reqSorted = [...order.items].sort().join(",");
-      const potSorted = [...state.potItems].sort().join(",");
-
-      if (brothMatch && reqSorted === potSorted) {
+      const curBowl = order.bowls[order.currentBowlIdx];
+      if (state.potBroth === curBowl.broth && isBowlMatch(curBowl.items, state.potItems)) {
         state.combo++;
         const bonus = Math.min(state.combo * 10, 50);
-        state.score += order.price + bonus;
+        state.score += curBowl.price + bonus;
         state.served++;
-        showMsg(`上菜完成 +$${order.price}（連擊獎勵 +$${bonus}）`);
-        state.orders = state.orders.filter(o => o.id !== order.id);
-        state.selectedOrderId = state.orders[0]?.id || null;
         clearPot();
-        spawnOrder();
+
+        if (order.currentBowlIdx + 1 < order.bowls.length) {
+          order.currentBowlIdx++;
+          order.patience = Math.min(100, order.patience + 30);
+          showMsg(`完成 1 碗！+$${curBowl.price}（這位客人還有 ${order.bowls.length - order.currentBowlIdx} 碗）`);
+        } else {
+          showMsg(`整單上菜完成 +$${curBowl.price}（連擊獎勵 +$${bonus}）`);
+          state.orders = state.orders.filter(o => o.id !== order.id);
+          state.selectedOrderId = state.orders[0]?.id || null;
+          spawnOrder();
+        }
         updateHUD();
         renderOrders();
       } else {
         state.combo = 0;
-        showMsg("湯底或配料和訂單不太一樣喔");
+        showMsg("湯底或配料份數和訂單不太一樣喔，檢查一下！");
         updateHUD();
       }
     }
