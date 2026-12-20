@@ -313,24 +313,43 @@
     @media (max-width: 520px) {
       .grid-4 { grid-template-columns: repeat(3, 1fr); }
     }
+
+    /* 滿版寫實食材格 */
     .drag-item {
-      background: #FFFFFF;
-      border: 1.5px solid #E4D7C8;
-      border-radius: 14px;
-      height: 74px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
+      position: relative;
+      background: #EFE7DC;
+      border: 2px solid #DFD1C0;
+      border-radius: 16px;
+      height: 82px;
+      overflow: hidden;
       cursor: grab;
       touch-action: none;
-      box-shadow: 0 3px 8px rgba(74, 63, 53, 0.04);
+      box-shadow: inset 0 2px 6px rgba(74, 63, 53, 0.08), 0 3px 8px rgba(74, 63, 53, 0.06);
       transition: transform 0.12s, border-color 0.12s;
     }
-    .drag-item:hover { transform: translateY(-2px); border-color: #C8A986; }
-    .prep-icon { width: 44px; height: 44px; display: block; pointer-events: none; }
-    .drag-item .name { font-size: 0.7rem; font-weight: 700; color: #5C4E40; pointer-events: none; }
+    .drag-item:hover { transform: translateY(-2px); border-color: #B8926A; }
+    .prep-icon {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .drag-item .name {
+      position: absolute;
+      bottom: 4px;
+      right: 5px;
+      background: rgba(255, 253, 249, 0.86);
+      backdrop-filter: blur(4px);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #4A3F35;
+      border: 1px solid rgba(200, 169, 134, 0.45);
+      pointer-events: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    }
 
     .actions { display: flex; gap: 10px; margin-top: 6px; }
     .btn-primary, .btn-danger, .btn-action {
@@ -362,12 +381,13 @@
 
     .dragging-ghost {
       position: fixed;
-      width: 68px;
-      height: 68px;
+      width: 72px;
+      height: 72px;
       pointer-events: none;
       z-index: 9999;
-      transform: translate(-50%, -50%) scale(1.1);
-      filter: drop-shadow(0 8px 12px rgba(74, 63, 53, 0.25));
+      transform: translate(-50%, -50%) scale(1.08);
+      filter: drop-shadow(0 10px 14px rgba(74, 63, 53, 0.28));
+      border-radius: 14px;
     }
 
     .overlay {
@@ -443,15 +463,15 @@
         <div class="tray-label">01 · 高湯區（拖曳進鍋倒湯）</div>
         <div class="grid-3">
           <div class="drag-item" data-type="broth" data-id="original" data-label="原味湯">
-            <canvas class="prep-icon" width="100" height="100" data-draw="original"></canvas>
+            <canvas class="prep-icon" width="220" height="140" data-draw="original"></canvas>
             <span class="name">原味高湯</span>
           </div>
           <div class="drag-item" data-type="broth" data-id="shacha" data-label="沙茶湯">
-            <canvas class="prep-icon" width="100" height="100" data-draw="shacha"></canvas>
+            <canvas class="prep-icon" width="220" height="140" data-draw="shacha"></canvas>
             <span class="name">沙茶高湯</span>
           </div>
           <div class="drag-item" data-type="broth" data-id="kimchi" data-label="泡菜湯">
-            <canvas class="prep-icon" width="100" height="100" data-draw="kimchi"></canvas>
+            <canvas class="prep-icon" width="220" height="140" data-draw="kimchi"></canvas>
             <span class="name">泡菜高湯</span>
           </div>
         </div>
@@ -513,53 +533,34 @@
 
     const STAGES = [
       {
-        label: "第一關 · 簡單",
-        targetOrders: 10,
-        waitSec: 50,
-        multiBowlChance: 0.25,
+        label: "第一關 · 簡單", targetOrders: 10, waitSec: 50, multiBowlChance: 0.25,
         noodles: ["noodle", "udon"],
         toppings: ["veg", "egg", "pork", "clam", "meatball"]
       },
       {
-        label: "第二關 · 普通",
-        targetOrders: 15,
-        waitSec: 55,
-        multiBowlChance: 0.4,
+        label: "第二關 · 普通", targetOrders: 15, waitSec: 55, multiBowlChance: 0.4,
         noodles: ["noodle", "udon", "vermicelli"],
         toppings: ["veg", "egg", "pork", "clam", "meatball", "beef", "shrimp", "fishcake"]
       },
       {
-        label: "第三關 · 困難",
-        targetOrders: 15,
-        waitSec: 60,
-        multiBowlChance: 0.55,
+        label: "第三關 · 困難", targetOrders: 15, waitSec: 60, multiBowlChance: 0.55,
         noodles: ["noodle", "udon", "vermicelli", "instant"],
         toppings: ["veg", "egg", "pork", "clam", "meatball", "beef", "shrimp", "fishcake", "tofu", "corn", "crabstick"]
       }
     ];
 
     const BROTH_INFO = {
-      original: { name: "原味", color: "#C69546", c1: "#F5DDA8", c2: "#CFA04E", c3: "#8F6220", label: "#D4A359" },
-      shacha:   { name: "沙茶", color: "#8C6849", c1: "#A87448", c2: "#6B4121", c3: "#381E0B", label: "#7D5436" },
-      kimchi:   { name: "泡菜", color: "#C66452", c1: "#E87054", c2: "#B83B25", c3: "#6E1C0E", label: "#C64B38" }
+      original: { name: "原味", color: "#C69546", c1: "#F7DFA2", c2: "#D4A14E", c3: "#8E5E1B", label: "#D4A359" },
+      shacha:   { name: "沙茶", color: "#8C6849", c1: "#B07A4B", c2: "#6F4322", c3: "#341B08", label: "#7D5436" },
+      kimchi:   { name: "泡菜", color: "#C66452", c1: "#EF7657", c2: "#BC3B23", c3: "#68190B", label: "#C64B38" }
     };
     const CUST_EMOJIS = ["👨", "👩", "🧑", "👴", "👵", "🧑‍🎓"];
     const BROTH_KEYS = ["original", "shacha", "kimchi"];
 
     let state = {
-      stageIdx: 0,
-      lives: 3,
-      stageOrdersDone: 0,
-      totalScore: 0,
-      combo: 0,
-      orders: [],
-      selectedOrderId: null,
-      potBroth: null,
-      potList: [],
-      pourAnim: null,
-      nextId: 1,
-      tickTimer: null,
-      running: false
+      stageIdx: 0, lives: 3, stageOrdersDone: 0, totalScore: 0, combo: 0,
+      orders: [], selectedOrderId: null, potBroth: null, potList: [],
+      pourAnim: null, nextId: 1, tickTimer: null, running: false
     };
 
     function currentStage() { return STAGES[state.stageIdx]; }
@@ -577,6 +578,237 @@
       return counts;
     }
 
+    // ---- 寫實滿版備菜區繪圖 ----
+    function drawFullBroth(ctx, w, h, id) {
+      const b = BROTH_INFO[id];
+      const g = ctx.createRadialGradient(w * 0.38, h * 0.32, 10, w * 0.5, h * 0.5, w * 0.72);
+      g.addColorStop(0, b.c1); g.addColorStop(0.55, b.c2); g.addColorStop(1, b.c3);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+      // 油花與湯面高光
+      ctx.save();
+      for (let i = 0; i < 14; i++) {
+        const x = (i * 37 + 19) % w, y = (i * 53 + 11) % h, r = 3 + (i % 5) * 2.2;
+        ctx.fillStyle = id === "kimchi" ? "rgba(255,190,140,0.32)" : "rgba(255,245,205,0.28)";
+        ctx.beginPath(); ctx.ellipse(x, y, r * 1.4, r, (i % 4) * 0.5, 0, Math.PI * 2); ctx.fill();
+      }
+      if (id === "kimchi") {
+        // 辣椒籽與泡菜碎
+        ctx.fillStyle = "rgba(180,30,10,0.5)";
+        for (let i = 0; i < 18; i++) {
+          ctx.beginPath(); ctx.arc((i * 41 + 9) % w, (i * 29 + 17) % h, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      if (id === "shacha") {
+        // 沙茶顆粒感
+        ctx.fillStyle = "rgba(45,20,5,0.35)";
+        for (let i = 0; i < 28; i++) {
+          ctx.beginPath(); ctx.arc((i * 31 + 7) % w, (i * 19 + 5) % h, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      const shine = ctx.createLinearGradient(0, 0, w, h * 0.7);
+      shine.addColorStop(0, "rgba(255,255,255,0.32)"); shine.addColorStop(0.5, "rgba(255,255,255,0)");
+      ctx.fillStyle = shine; ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    function drawFullTile(ctx, id) {
+      const w = ctx.canvas.width, h = ctx.canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (BROTH_INFO[id]) { drawFullBroth(ctx, w, h, id); return; }
+
+      // 不鏽鋼／木質備菜盒底色
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, "#F5EFE6"); bg.addColorStop(1, "#E2D6C5");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      if (NOODLE_KEYS.includes(id)) {
+        // 滿版寫實麵條堆
+        const cfg = {
+          noodle:     { e: "#9E6F2B", m: "#E8C170", h: "#FFF0C2", lw: 13, step: 15, amp: 14 },
+          udon:       { e: "#C7BFB2", m: "#FBF8F1", h: "#FFFFFF", lw: 22, step: 22, amp: 10 },
+          vermicelli: { e: "#BCC6CC", m: "#EDF4F7", h: "#FFFFFF", lw: 6,  step: 9,  amp: 16 },
+          instant:    { e: "#B5781E", m: "#F5C451", h: "#FFE69C", lw: 11, step: 13, amp: 18 }
+        }[id];
+        ctx.lineCap = "round";
+        for (let y = -10; y <= h + 15; y += cfg.step) {
+          ctx.beginPath();
+          for (let x = -15; x <= w + 15; x += 22) {
+            const wy = y + Math.sin(x * (id === "instant" ? 0.14 : 0.06) + y * 0.25) * cfg.amp;
+            if (x === -15) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+          }
+          ctx.strokeStyle = cfg.e; ctx.lineWidth = cfg.lw + 3; ctx.stroke();
+          ctx.strokeStyle = cfg.m; ctx.lineWidth = cfg.lw; ctx.stroke();
+          ctx.strokeStyle = cfg.h; ctx.lineWidth = Math.max(2, cfg.lw * 0.25); ctx.globalAlpha = 0.65; ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      } else if (id === "veg") {
+        // 層層疊疊寫實青菜
+        const leaves = [
+          [40, 95, 72, 42, -0.4, "#2F6F28", "#65B04C"],
+          [130, 100, 74, 42, 0.35, "#367A2E", "#75C255"],
+          [85, 55, 78, 46, -0.1, "#418E34", "#8ED465"],
+          [110, 78, 60, 34, 0.5, "#3B8230", "#7EC95B"]
+        ];
+        leaves.forEach(([x, y, rx, ry, rot, c1, c2]) => {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+          ctx.shadowColor = "rgba(15,40,10,0.28)"; ctx.shadowBlur = 8;
+          const g = ctx.createRadialGradient(-10, -10, 6, 0, 0, rx);
+          g.addColorStop(0, c2); g.addColorStop(1, c1);
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(235,250,220,0.75)"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(-rx * 0.75, 4); ctx.quadraticCurveTo(0, -4, rx * 0.7, 2); ctx.stroke();
+          ctx.restore();
+        });
+      } else if (id === "egg") {
+        // 滿版滑嫩生蛋／太陽蛋
+        ctx.fillStyle = "rgba(255,253,246,0.96)";
+        ctx.shadowColor = "rgba(90,70,50,0.18)"; ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.48, h * 0.52, w * 0.44, h * 0.42, 0.1, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowColor = "transparent";
+        const yg = ctx.createRadialGradient(w * 0.43, h * 0.4, 6, w * 0.48, h * 0.5, 42);
+        yg.addColorStop(0, "#FFD86B"); yg.addColorStop(0.55, "#F59816"); yg.addColorStop(1, "#C95A04");
+        ctx.fillStyle = yg;
+        ctx.beginPath(); ctx.arc(w * 0.48, h * 0.5, 38, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        ctx.beginPath(); ctx.ellipse(w * 0.4, h * 0.38, 12, 6, -0.45, 0, Math.PI * 2); ctx.fill();
+      } else if (id === "pork" || id === "beef") {
+        // 滿版疊放薄切肉片＋油花
+        const isPork = id === "pork";
+        for (let i = 0; i < 3; i++) {
+          ctx.save(); ctx.translate(w * (0.28 + i * 0.22), h * (0.42 + (i % 2) * 0.18)); ctx.rotate(-0.3 + i * 0.22);
+          const g = ctx.createLinearGradient(-55, -26, 55, 26);
+          if (isPork) {
+            g.addColorStop(0, "#F9B8C4"); g.addColorStop(0.5, "#E27D8E"); g.addColorStop(1, "#B55164");
+          } else {
+            g.addColorStop(0, "#D94C4C"); g.addColorStop(0.5, "#A62626"); g.addColorStop(1, "#691212");
+          }
+          ctx.shadowColor = "rgba(60,15,15,0.28)"; ctx.shadowBlur = 8;
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.roundRect(-62, -28, 124, 56, 22); ctx.fill();
+          ctx.shadowColor = "transparent";
+          ctx.strokeStyle = "rgba(255,244,240,0.72)"; ctx.lineWidth = 4; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(-42, -6); ctx.quadraticCurveTo(0, -18, 42, 8); ctx.stroke();
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(-36, 12); ctx.quadraticCurveTo(8, 2, 38, 18); ctx.stroke();
+          ctx.restore();
+        }
+      } else if (id === "clam") {
+        // 多顆放射紋路蛤蜊
+        const shells = [[54, 88, 38, -0.3], [122, 74, 42, 0.25], [88, 44, 34, 0.1]];
+        shells.forEach(([x, y, r, rot]) => {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+          ctx.shadowColor = "rgba(20,25,30,0.35)"; ctx.shadowBlur = 6;
+          const g = ctx.createRadialGradient(-8, -8, 4, 0, 0, r);
+          g.addColorStop(0, "#B8B4AC"); g.addColorStop(0.6, "#7A7E82"); g.addColorStop(1, "#454B52");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(235,230,220,0.35)"; ctx.lineWidth = 2;
+          for (let a = -0.8; a <= 0.8; a += 0.4) {
+            ctx.beginPath(); ctx.moveTo(0, r * 0.65); ctx.lineTo(Math.sin(a) * r, -r * 0.55); ctx.stroke();
+          }
+          ctx.restore();
+        });
+      } else if (id === "meatball") {
+        // 滿版十字切花貢丸
+        const balls = [[52, 82, 38], [126, 78, 40], [88, 42, 36]];
+        balls.forEach(([x, y, r]) => {
+          ctx.save(); ctx.translate(x, y);
+          ctx.shadowColor = "rgba(50,30,15,0.32)"; ctx.shadowBlur = 8;
+          const g = ctx.createRadialGradient(-10, -10, 5, 0, 0, r);
+          g.addColorStop(0, "#EBD4BC"); g.addColorStop(0.65, "#B89578"); g.addColorStop(1, "#705139");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowColor = "transparent";
+          ctx.strokeStyle = "rgba(85,50,25,0.55)"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(-r * 0.55, 0); ctx.lineTo(r * 0.55, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.55); ctx.lineTo(0, r * 0.55); ctx.stroke();
+          ctx.restore();
+        });
+      } else if (id === "shrimp") {
+        // 滿版鮮蝦
+        for (let i = 0; i < 2; i++) {
+          ctx.save(); ctx.translate(w * (0.36 + i * 0.28), h * (0.56 - i * 0.08)); ctx.rotate(i ? 0.3 : -0.3);
+          const sg = ctx.createLinearGradient(-34, -26, 34, 26);
+          sg.addColorStop(0, "#FFD1BA"); sg.addColorStop(0.55, "#EA6A47"); sg.addColorStop(1, "#A83219");
+          ctx.strokeStyle = sg; ctx.lineWidth = 26; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.arc(0, 6, 30, Math.PI * 0.9, Math.PI * 2.05); ctx.stroke();
+          ctx.fillStyle = "#B83B1E";
+          ctx.beginPath(); ctx.moveTo(-26, 12); ctx.lineTo(-46, 26); ctx.lineTo(-18, 26); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+      } else if (id === "fishcake") {
+        [[56, 78, 38], [122, 62, 40]].forEach(([x, y, r]) => {
+          ctx.save(); ctx.translate(x, y);
+          ctx.fillStyle = "#FFFDF9"; ctx.shadowColor = "rgba(70,50,50,0.2)"; ctx.shadowBlur = 6;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#F07A96"; ctx.lineWidth = 8; ctx.stroke();
+          ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, Math.PI * 1.55); ctx.stroke();
+          ctx.restore();
+        });
+      } else if (id === "tofu") {
+        [[28, 30, 62, 50], [92, 48, 66, 54], [62, 18, 56, 44]].forEach(([x, y, rw, rh]) => {
+          ctx.fillStyle = "#F9F1DC"; ctx.strokeStyle = "#D4C29E"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(x, y, rw, rh, 8); ctx.fill(); ctx.stroke();
+        });
+      } else if (id === "corn") {
+        [[-22, -0.35], [16, 0.25]].forEach(([dx, rot]) => {
+          ctx.save(); ctx.translate(w / 2 + dx, h / 2); ctx.rotate(rot);
+          ctx.fillStyle = "#F5D04A"; ctx.strokeStyle = "#CFA020"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(-52, -16, 104, 32, 16); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "rgba(255,250,210,0.7)";
+          [-30, -10, 10, 30].forEach(cx => { ctx.beginPath(); ctx.arc(cx, -3, 5, 0, Math.PI * 2); ctx.fill(); });
+          ctx.restore();
+        });
+      } else if (id === "crabstick") {
+        [-18, 18].forEach((dy, i) => {
+          ctx.save(); ctx.translate(w / 2, h / 2 + dy); ctx.rotate(i ? -0.15 : 0.15);
+          ctx.fillStyle = "#FFFDF9"; ctx.beginPath(); ctx.roundRect(-62, -18, 124, 36, 10); ctx.fill();
+          ctx.fillStyle = "#E85341"; ctx.beginPath(); ctx.roundRect(-62, -18, 124, 14, 7); ctx.fill();
+          ctx.restore();
+        });
+      }
+      ctx.restore();
+    }
+
+    document.querySelectorAll("canvas.prep-icon[data-draw]").forEach(c => {
+      drawFullTile(c.getContext("2d"), c.dataset.draw);
+    });
+
+    function buildItemTile(id) {
+      const div = document.createElement("div");
+      div.className = "drag-item";
+      div.dataset.type = "item";
+      div.dataset.id = id;
+      div.dataset.label = ITEM_META[id].name;
+      const c = document.createElement("canvas");
+      c.className = "prep-icon"; c.width = 176; c.height = 132;
+      drawFullTile(c.getContext("2d"), id);
+      const span = document.createElement("span");
+      span.className = "name"; span.innerText = ITEM_META[id].name;
+      div.appendChild(c); div.appendChild(span);
+      bindDrag(div);
+      return div;
+    }
+
+    function renderPrepZones() {
+      const cfg = currentStage();
+      document.getElementById("noodleLabel").innerText = `02 · 麵食區（共 ${cfg.noodles.length} 種）`;
+      const nGrid = document.getElementById("noodleGrid");
+      nGrid.innerHTML = "";
+      cfg.noodles.forEach(id => nGrid.appendChild(buildItemTile(id)));
+
+      document.getElementById("ingredientLabel").innerText = `03 · 食材區（共 ${cfg.toppings.length} 種）`;
+      const iGrid = document.getElementById("ingredientGrid");
+      iGrid.innerHTML = "";
+      cfg.toppings.forEach(id => iGrid.appendChild(buildItemTile(id)));
+    }
+
+    // ---- 鍋內渲染（維持原本寫實熟度變化） ----
     function drawPitcher(ctx, brothId) {
       const b = BROTH_INFO[brothId];
       ctx.save();
@@ -599,9 +831,8 @@
       ctx.restore();
     }
 
-    function drawNoodleBundle(ctx, id, p, t, isIcon) {
-      ctx.save();
-      ctx.lineCap = "round";
+    function drawNoodleInPot(ctx, id, p, t) {
+      ctx.save(); ctx.lineCap = "round";
       let cEdge, cMain, wEdge, wMain, count, wave;
       if (id === "noodle") {
         cEdge = lerpColor([145, 112, 62], [184, 129, 40], p);
@@ -620,11 +851,9 @@
         cMain = lerpColor([246, 204, 92], [252, 214, 110], p);
         wEdge = 10 + p * 2; wMain = 7 + p * 2; count = 6; wave = 42;
       }
-      if (!isIcon) {
-        ctx.shadowColor = "rgba(30,15,5,0.32)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
-      }
+      ctx.shadowColor = "rgba(30,15,5,0.32)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
       for (let n = 0; n < count; n++) {
-        const y0 = (n - (count - 1) / 2) * (isIcon ? 28 : 14);
+        const y0 = (n - (count - 1) / 2) * 14;
         ctx.beginPath();
         ctx.moveTo(-105, y0 + Math.sin(n + t) * 4);
         if (id === "instant") {
@@ -639,7 +868,7 @@
       ctx.restore();
     }
 
-    function drawIngredientShape(ctx, id, p) {
+    function drawIngredientInPot(ctx, id, p) {
       ctx.save();
       ctx.shadowColor = "rgba(30,15,5,0.28)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 3;
       if (id === "veg") {
@@ -695,79 +924,26 @@
         const mg = ctx.createRadialGradient(-8, -8, 4, 0, 0, 26);
         mg.addColorStop(0, lerpColor([215, 195, 180], [238, 214, 186], p));
         mg.addColorStop(1, lerpColor([142, 118, 98], [164, 124, 88], p));
-        ctx.fillStyle = mg;
-        ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "rgba(95,62,38,0.45)"; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(-12, -2); ctx.lineTo(12, 2); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(0, 12); ctx.stroke();
       } else if (id === "fishcake") {
-        ctx.fillStyle = "#FFFDF9";
-        ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = lerpColor([245, 168, 184], [238, 112, 138], p);
-        ctx.lineWidth = 6; ctx.stroke();
-        ctx.lineWidth = 4; ctx.beginPath();
-        ctx.arc(0, 0, 12, 0, Math.PI * 1.5); ctx.stroke();
+        ctx.fillStyle = "#FFFDF9"; ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = lerpColor([245, 168, 184], [238, 112, 138], p); ctx.lineWidth = 6; ctx.stroke();
+        ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 1.5); ctx.stroke();
       } else if (id === "tofu") {
         ctx.fillStyle = lerpColor([252, 248, 236], [244, 224, 184], p);
         ctx.beginPath(); ctx.roundRect(-22, -18, 44, 36, 6); ctx.fill();
-        ctx.strokeStyle = "rgba(185,155,115,0.4)"; ctx.lineWidth = 2; ctx.stroke();
       } else if (id === "corn") {
         ctx.fillStyle = lerpColor([248, 224, 112], [236, 192, 58], p);
         ctx.beginPath(); ctx.roundRect(-26, -9, 52, 18, 9); ctx.fill();
-        ctx.fillStyle = "rgba(255,248,200,0.6)";
-        [-14, -4, 6, 16].forEach(x => { ctx.beginPath(); ctx.arc(x, -2, 3, 0, Math.PI * 2); ctx.fill(); });
       } else if (id === "crabstick") {
-        ctx.fillStyle = "#FFFDF9";
-        ctx.beginPath(); ctx.roundRect(-26, -11, 52, 22, 6); ctx.fill();
+        ctx.fillStyle = "#FFFDF9"; ctx.beginPath(); ctx.roundRect(-26, -11, 52, 22, 6); ctx.fill();
         ctx.fillStyle = lerpColor([244, 118, 102], [224, 68, 48], p);
         ctx.beginPath(); ctx.roundRect(-26, -11, 52, 9, 4); ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2;
-        [-12, 0, 12].forEach(x => { ctx.beginPath(); ctx.moveTo(x, -10); ctx.lineTo(x + 4, 10); ctx.stroke(); });
       }
       ctx.restore();
-    }
-
-    function drawPrepIcon(ctx, id) {
-      ctx.clearRect(0, 0, 100, 100);
-      if (BROTH_INFO[id]) drawPitcher(ctx, id);
-      else if (NOODLE_KEYS.includes(id)) {
-        ctx.save(); ctx.translate(50, 50); ctx.scale(0.32, 0.32); drawNoodleBundle(ctx, id, 0, 0, true); ctx.restore();
-      } else {
-        ctx.save(); ctx.translate(50, 50); ctx.scale(1.05, 1.05); drawIngredientShape(ctx, id, 0); ctx.restore();
-      }
-    }
-
-    document.querySelectorAll("canvas.prep-icon[data-draw]").forEach(c => {
-      drawPrepIcon(c.getContext("2d"), c.dataset.draw);
-    });
-
-    function buildItemTile(id) {
-      const div = document.createElement("div");
-      div.className = "drag-item";
-      div.dataset.type = "item";
-      div.dataset.id = id;
-      div.dataset.label = ITEM_META[id].name;
-      const c = document.createElement("canvas");
-      c.className = "prep-icon"; c.width = 100; c.height = 100;
-      drawPrepIcon(c.getContext("2d"), id);
-      const span = document.createElement("span");
-      span.className = "name"; span.innerText = ITEM_META[id].name;
-      div.appendChild(c); div.appendChild(span);
-      bindDrag(div);
-      return div;
-    }
-
-    function renderPrepZones() {
-      const cfg = currentStage();
-      document.getElementById("noodleLabel").innerText = `02 · 麵食區（共 ${cfg.noodles.length} 種）`;
-      const nGrid = document.getElementById("noodleGrid");
-      nGrid.innerHTML = "";
-      cfg.noodles.forEach(id => nGrid.appendChild(buildItemTile(id)));
-
-      document.getElementById("ingredientLabel").innerText = `03 · 食材區（共 ${cfg.toppings.length} 種）`;
-      const iGrid = document.getElementById("ingredientGrid");
-      iGrid.innerHTML = "";
-      cfg.toppings.forEach(id => iGrid.appendChild(buildItemTile(id)));
     }
 
     const canvas = document.getElementById("potCanvas");
@@ -801,7 +977,7 @@
         g.addColorStop(0, "#EFE7DC"); g.addColorStop(1, "#D8CBBC");
         ctx.fillStyle = g; ctx.fillRect(0, 0, 392, 392);
         ctx.fillStyle = "#8C7B6B"; ctx.font = "bold 21px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("將高湯壺拖曳", 196, 188); ctx.fillText("進鍋倒入湯底", 196, 218);
+        ctx.fillText("將高湯區拖曳", 196, 188); ctx.fillText("進鍋倒入湯底", 196, 218);
       } else {
         const b = BROTH_INFO[state.potBroth];
         const sg = ctx.createRadialGradient(165, 150, 20, 196, 196, 190);
@@ -812,7 +988,7 @@
           const p = getCookProgress(entry, now);
           ctx.save();
           ctx.translate(196, 206 + (i - 0.5) * 12 + Math.sin((t + i) * 2.2) * (1.2 + p * 1.4));
-          drawNoodleBundle(ctx, entry.id, p, t * (1 + p), false);
+          drawNoodleInPot(ctx, entry.id, p, t * (1 + p));
           ctx.restore();
         });
 
@@ -822,7 +998,7 @@
           ctx.save();
           ctx.translate(pos[0], pos[1] + Math.sin(t * 2.2 + idx) * 2.2);
           ctx.rotate(pos[2]);
-          drawIngredientShape(ctx, entry.id, p);
+          drawIngredientInPot(ctx, entry.id, p);
           ctx.restore();
         });
 
@@ -884,8 +1060,9 @@
         if (!state.running) return;
         e.preventDefault();
         activeDrag = { type: el.dataset.type, id: el.dataset.id, label: el.dataset.label };
-        ghostEl = document.createElement("canvas"); ghostEl.width = 100; ghostEl.height = 100;
-        ghostEl.className = "dragging-ghost"; drawPrepIcon(ghostEl.getContext("2d"), activeDrag.id);
+        ghostEl = document.createElement("canvas"); ghostEl.width = 140; ghostEl.height = 105;
+        ghostEl.className = "dragging-ghost";
+        drawFullTile(ghostEl.getContext("2d"), activeDrag.id);
         ghostEl.style.left = e.clientX + "px"; ghostEl.style.top = e.clientY + "px";
         document.body.appendChild(ghostEl);
       });
@@ -918,7 +1095,7 @@
         document.getElementById("burnerRing").classList.add("fire-on");
         showMsg(`正在倒入${BROTH_INFO[item.id].name}高湯…`);
       } else {
-        if (!state.potBroth) { showMsg("請先拖曳高湯壺倒入湯底喔"); return; }
+        if (!state.potBroth) { showMsg("請先拖曳高湯區倒入湯底喔"); return; }
         const counts = getPotCounts();
         if ((counts[item.id] || 0) >= 3) { showMsg(`${ITEM_META[item.id].name}最多放 3 份喔`); return; }
         state.potList.push({ id: item.id, addedAt: Date.now() });
@@ -932,7 +1109,6 @@
       const noodleId = cfg.noodles[Math.floor(Math.random() * cfg.noodles.length)];
       const items = { [noodleId]: 1 };
       let price = 65 + ITEM_META[noodleId].price;
-
       const shuffled = [...cfg.toppings].sort(() => Math.random() - 0.5);
       const pickCount = 2 + Math.floor(Math.random() * 2);
       for (let i = 0; i < pickCount; i++) {
@@ -987,12 +1163,8 @@
             state.selectedOrderId = state.orders[0]?.id || null;
           }
           updateHUD();
-          if (state.lives <= 0) {
-            showStageFail();
-            return;
-          } else {
-            showMsg(`客人等太久離開了！扣除 ${expired.length} 顆愛心（剩餘 ${state.lives} 顆）`);
-          }
+          if (state.lives <= 0) { showStageFail(); return; }
+          else showMsg(`客人等太久離開了！扣除 ${expired.length} 顆愛心（剩餘 ${state.lives} 顆）`);
         }
         while (state.orders.length < 3) spawnOrder();
         renderOrders();
@@ -1070,9 +1242,7 @@
         const barColor = pct > 50 ? "#8BA38E" : pct > 25 ? "#D9B382" : "#C9837A";
 
         const itemsHtml = Object.entries(cur.items).map(([id, qty]) => {
-          if (NOODLE_KEYS.includes(id)) {
-            return `<span class="noodle-tag">${ITEM_META[id].name}</span>`;
-          }
+          if (NOODLE_KEYS.includes(id)) return `<span class="noodle-tag">${ITEM_META[id].name}</span>`;
           return `<span class="item-tag">${ITEM_META[id].name}${qty > 1 ? `<b>×${qty}</b>` : ""}</span>`;
         }).join("");
 
@@ -1118,10 +1288,7 @@
       }
 
       const rawItem = state.potList.find(e => getCookProgress(e, now) < 1);
-      if (rawItem) {
-        showMsg(`${ITEM_META[rawItem.id].name}還沒 100% 全熟喔，再滾一下！`);
-        return;
-      }
+      if (rawItem) { showMsg(`${ITEM_META[rawItem.id].name}還沒 100% 全熟喔，再滾一下！`); return; }
 
       state.combo++;
       const bonus = Math.min(state.combo * 10, 50);
@@ -1143,9 +1310,7 @@
         state.selectedOrderId = state.orders[0]?.id || null;
 
         if (state.stageOrdersDone >= currentStage().targetOrders) {
-          updateHUD();
-          showStageClear();
-          return;
+          updateHUD(); showStageClear(); return;
         }
         spawnOrder();
       }
