@@ -32,7 +32,7 @@
       border-right: 1px solid #EAE0D5;
     }
 
-    /*CSS 區塊 2 頂部招牌與 HUD 狀態列（關卡 / 愛心 / 進度 / 營業額） */
+    /* CSS 區塊 2 頂部招牌與 HUD 狀態列（關卡 / 愛心 / 進度 / 營業額） */
     .shop-header {
       background: #FFFFFF;
       padding: 12px 20px;
@@ -78,7 +78,7 @@
       font-weight: 800;
     }
 
-    /* CSS 區塊 3 客區（點餐對話氣泡、倒數進度條、顧客圓形頭像） */
+    /* CSS 區塊 3 客區（點餐對話氣泡、倒數進度條、顧客頭像） */
     .customer-window {
       background-color: #F4EDE4;
       background-image:
@@ -179,27 +179,15 @@
     .patience-bar { height: 5px; background: #EFE7DD; border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .patience-fill { height: 100%; border-radius: 999px; transition: width 0.2s linear; }
 
-    /* 顧客圓形頭像外框 */
-    .customer-avatar-box {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      border: 2px solid #E5D6C5;
-      background: #FFFBF5;
-      overflow: hidden;
+    /* 顧客 Emoji 頭像 */
+    .customer-avatar {
+      font-size: 4rem;
+      line-height: 1;
+      filter: drop-shadow(0 6px 8px rgba(74, 63, 53, 0.14));
       margin-bottom: -4px;
-      box-shadow: 0 4px 10px rgba(74, 63, 53, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .customer-avatar-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
     }
 
-    /* CSS 區塊 4 廚房工作台（左側爐具＋熟度表、右側滿版備菜區 */
+    /* CSS 區塊 4 廚房工作台（左側爐具＋熟度表、右側滿版備菜區） */
     .kitchen-bench {
       padding: 16px;
       display: grid;
@@ -369,7 +357,7 @@
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
     }
 
-    /*CSS 區塊 5 操作按鈕、提示列、拖曳影子、彈窗遮罩*/
+    /* CSS 區塊 5 操作按鈕、提示列、拖曳影子、彈窗遮罩 */
     .actions { display: flex; gap: 10px; margin-top: 6px; }
     .btn-primary, .btn-danger, .btn-action {
       border: none;
@@ -464,7 +452,7 @@
       </div>
     </div>
 
-    <!--HTML 區塊 2 客區（動態生成顧客與訂單） -->
+    <!-- HTML 區塊 2 客區（動態生成顧客與訂單） -->
     <div class="customer-window" id="orderArea"></div>
 
     <!-- HTML 區塊 3 廚房工作台 -->
@@ -537,7 +525,7 @@
   </div>
 
   <script>
-    /*JS 區塊 1 遊戲常數設定（食材、關卡目標、高湯、顧客頭像） */
+    /* JS 區塊 1 遊戲常數設定（食材、關卡目標、高湯、顧客） */
     const NOODLE_KEYS = ["noodle", "udon", "vermicelli", "instant"];
 
     // 食材屬性：名稱、煮熟時間(毫秒)、售價、是否為麵類
@@ -585,14 +573,14 @@
       kimchi:   { name: "泡菜", color: "#C66452", c1: "#EF7657", c2: "#BC3B23", c3: "#68190B", label: "#C64B38" }
     };
 
-    // 6 位 AI 客人頭像（請確保資料夾內有 c0.png ~ c5.png）
+    // 顧客 Emoji 頭像設定
     const CUSTOMERS = [
-      { name: "老饕阿公", img: "c0.png" },
-      { name: "眼鏡女學生", img: "c1.png" },
-      { name: "愛吃麵OL", img: "c2.png" },
-      { name: "滑板少年", img: "c3.png" },
-      { name: "慈祥阿嬤", img: "c4.png" },
-      { name: "加班上班族", img: "c5.png" }
+      { name: "老饕阿公", emoji: "👴" },
+      { name: "眼鏡女學生", emoji: "🧑‍🎓" },
+      { name: "愛吃麵OL", emoji: "👩" },
+      { name: "滑板少年", emoji: "🧑" },
+      { name: "慈祥阿嬤", emoji: "👵" },
+      { name: "加班上班族", emoji: "👨" }
     ];
 
     const BROTH_KEYS = ["original", "shacha", "kimchi"];
@@ -838,7 +826,7 @@
       cfg.toppings.forEach(id => iGrid.appendChild(buildItemTile(id)));
     }
 
-    /* JS 區塊 4 左側煮鍋動畫、倒湯水壺與熟度進度更新*/
+    /* JS 區塊 4 左側煮鍋動畫、倒湯水壺與熟度進度更新 */
     const canvas = document.getElementById("potCanvas");
     const ctx = canvas.getContext("2d");
     const bubbles = Array.from({ length: 12 }, () => ({
@@ -969,7 +957,7 @@
 
     requestAnimationFrame(drawPotFrame);
 
-    /*JS 區塊 5 鍋內麵條與配料繪製（隨熟度變色） */
+    /* JS 區塊 5 鍋內麵條與配料繪製（隨熟度變色） */
     function drawNoodleInPot(ctx, id, p, t) {
       ctx.save(); ctx.lineCap = "round";
       let cEdge, cMain, wEdge, wMain, count, wave;
@@ -1085,7 +1073,7 @@
       ctx.restore();
     }
 
-    /* JS 區塊 6】拖曳操作互動（支援滑鼠與觸控） */
+    /* JS 區塊 6 拖曳操作互動（支援滑鼠與觸控） */
     let activeDrag = null, ghostEl = null;
     function bindDrag(el) {
       el.addEventListener("pointerdown", e => {
@@ -1135,7 +1123,7 @@
       }
     }
 
-    /*JS 區塊 7 訂單產生、關卡流程控制與勝負判斷 */
+    /* JS 區塊 7 訂單產生、關卡流程控制與勝負判斷 */
     function generateBowl() {
       const cfg = currentStage();
       const broth = BROTH_KEYS[Math.floor(Math.random() * BROTH_KEYS.length)];
@@ -1254,7 +1242,7 @@
       const bowls = [];
       for (let i = 0; i < bowlCount; i++) bowls.push(generateBowl());
       const order = {
-        id: state.nextId++, custName: cust.name, custImg: cust.img, bowls, currentBowlIdx: 0,
+        id: state.nextId++, custName: cust.name, custEmoji: cust.emoji, bowls, currentBowlIdx: 0,
         createdAt: Date.now(), maxWaitSec: cfg.waitSec, remainingSec: cfg.waitSec
       };
       state.orders.push(order);
@@ -1293,9 +1281,7 @@
             </div>
             <div class="patience-bar"><div class="patience-fill" style="width:${Math.max(0, pct)}%;background:${barColor};"></div></div>
           </div>
-          <div class="customer-avatar-box">
-            <img src="${o.custImg}" alt="${o.custName}">
-          </div>
+          <div class="customer-avatar">${o.custEmoji}</div>
         `;
         area.appendChild(slot);
       });
