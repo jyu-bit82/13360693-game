@@ -71,7 +71,7 @@
     .mode-pill {
       background: #EFE4D6;
       color: #6B5847;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 800;
@@ -333,7 +333,7 @@
     .drag-item .name { font-size: 0.7rem; font-weight: 700; color: #5C4E40; pointer-events: none; }
 
     .actions { display: flex; gap: 10px; margin-top: 6px; }
-    .btn-primary, .btn-danger, .btn-mode {
+    .btn-primary, .btn-danger, .btn-action {
       border: none;
       border-radius: 14px;
       padding: 12px 14px;
@@ -347,7 +347,8 @@
     }
     .btn-primary { background: #7D927F; }
     .btn-danger  { background: #C88C83; }
-    .btn-primary:active, .btn-danger:active { transform: scale(0.97); }
+    .btn-action  { background: #B08968; padding: 14px 20px; width: 100%; margin-top: 14px; font-size: 1rem; }
+    .btn-primary:active, .btn-danger:active, .btn-action:active { transform: scale(0.97); }
 
     .msg-bar {
       background: #FFFFFF;
@@ -372,7 +373,7 @@
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(61, 51, 43, 0.36);
+      background: rgba(61, 51, 43, 0.38);
       backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
@@ -385,30 +386,24 @@
       border: 2px solid #C8A986;
       border-radius: 26px;
       padding: 28px 24px;
-      max-width: 460px;
+      max-width: 440px;
       width: 100%;
       text-align: center;
       box-shadow: 0 20px 50px rgba(74, 63, 53, 0.2);
     }
-    .modal h2 { margin: 0 0 8px; font-size: 1.45rem; letter-spacing: 2px; color: #3D332B; }
-    .mode-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .btn-mode {
+    .modal h2 { margin: 0 0 10px; font-size: 1.45rem; letter-spacing: 2px; color: #3D332B; }
+    .stage-list {
+      background: #FFFFFF;
+      border: 1px solid #E6D8C8;
       border-radius: 16px;
-      padding: 14px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
+      padding: 12px 16px;
+      margin: 12px 0;
+      text-align: left;
+      font-size: 0.86rem;
+      line-height: 1.8;
+      color: #5C4E40;
     }
-    .btn-mode.easy   { background: #8BA38E; }
-    .btn-mode.normal { background: #B08968; }
-    .btn-mode.hard   { background: #B8736A; }
-    .btn-mode small  { font-size: 0.67rem; font-weight: 500; opacity: 0.94; line-height: 1.35; }
+    .stage-list b { color: #3D332B; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -422,10 +417,10 @@
         </div>
       </div>
       <div class="hud">
-        <div class="mode-pill" id="modeBadge">普通模式</div>
+        <div class="mode-pill" id="stageBadge">第一關 · 簡單</div>
         <div class="lives-box" id="livesDisplay">❤️❤️❤️</div>
+        <div>ORDER <span id="orderProgress">0/10</span></div>
         <div>SALES $<span id="score">0</span></div>
-        <div>DONE <span id="served">0</span></div>
       </div>
     </div>
 
@@ -474,29 +469,23 @@
       </div>
     </div>
 
-    <div class="msg-bar" id="feedbackMsg">請選擇關卡難度開始營業 · 不限時間，3 顆愛心扣完打烊！</div>
+    <div class="msg-bar" id="feedbackMsg">準備好開始營業了嗎？完成三關挑戰即可通關！</div>
   </div>
 
   <div class="overlay" id="overlay">
     <div class="modal">
       <h2 id="modalTitle">JY 鍋燒麵店</h2>
-      <p id="modalDesc" style="line-height:1.7; color:#6B5E51; font-size:0.9rem; margin-bottom:6px;">
-        <b>不限關卡時間</b>｜每位客人等待 <b>60 秒</b>（倒掉不扣心）<br>
-        難度越高，<b>麵食區與食材區可選種類越多</b>：
-      </p>
-      <div class="mode-grid">
-        <button class="btn-mode easy" onclick="startGame('easy')">
-          <span>簡單</span>
-          <small>2 種麵食<br>5 種食材</small>
-        </button>
-        <button class="btn-mode normal" onclick="startGame('normal')">
-          <span>普通</span>
-          <small>3 種麵食<br>8 種食材</small>
-        </button>
-        <button class="btn-mode hard" onclick="startGame('hard')">
-          <span>困難</span>
-          <small>4 種麵食<br>11 種食材</small>
-        </button>
+      <div id="modalBody">
+        <p style="color:#6B5E51; font-size:0.9rem; margin:0 0 8px;">三關闖關制，每關完成目標訂單才能前進下一關：</p>
+        <div class="stage-list">
+          <div><b>第一關（簡單）：</b>10 張訂單｜每張 50 秒（2 麵＋5 配料）</div>
+          <div><b>第二關（普通）：</b>15 張訂單｜每張 55 秒（3 麵＋8 配料）</div>
+          <div><b>第三關（困難）：</b>15 張訂單｜每張 60 秒（4 麵＋11 配料）</div>
+        </div>
+        <p style="color:#8E7B68; font-size:0.82rem; margin:0;">每關 3 顆愛心 ❤️❤️❤️｜客人超時扣心，倒掉重煮不扣心</p>
+      </div>
+      <div id="modalActions">
+        <button class="btn-action" onclick="startStage(0)">開始第一關</button>
       </div>
     </div>
   </div>
@@ -505,42 +494,49 @@
     const NOODLE_KEYS = ["noodle", "udon", "vermicelli", "instant"];
 
     const ITEM_META = {
-      // 麵食區
       noodle:     { name: "意麵",   cookMs: 4000, price: 0,  isNoodle: true },
       udon:       { name: "烏龍麵", cookMs: 4200, price: 10, isNoodle: true },
       vermicelli: { name: "冬粉",   cookMs: 3200, price: 5,  isNoodle: true },
       instant:    { name: "泡麵",   cookMs: 3500, price: 5,  isNoodle: true },
-      // 食材區
-      veg:       { name: "青菜",   cookMs: 3000, price: 15 },
-      egg:       { name: "雞蛋",   cookMs: 3500, price: 15 },
-      pork:      { name: "豬肉片", cookMs: 4500, price: 20 },
-      clam:      { name: "蛤蜊",   cookMs: 3800, price: 20 },
-      meatball:  { name: "貢丸",   cookMs: 3600, price: 15 },
-      beef:      { name: "牛肉片", cookMs: 4500, price: 25 },
-      shrimp:    { name: "鮮蝦",   cookMs: 4000, price: 25 },
-      fishcake:  { name: "魚板",   cookMs: 3200, price: 15 },
-      tofu:      { name: "豆腐",   cookMs: 3400, price: 15 },
-      corn:      { name: "玉米筍", cookMs: 3500, price: 15 },
-      crabstick: { name: "蟹肉棒", cookMs: 3200, price: 20 }
+      veg:        { name: "青菜",   cookMs: 3000, price: 15 },
+      egg:        { name: "雞蛋",   cookMs: 3500, price: 15 },
+      pork:       { name: "豬肉片", cookMs: 4500, price: 20 },
+      clam:       { name: "蛤蜊",   cookMs: 3800, price: 20 },
+      meatball:   { name: "貢丸",   cookMs: 3600, price: 15 },
+      beef:       { name: "牛肉片", cookMs: 4500, price: 25 },
+      shrimp:     { name: "鮮蝦",   cookMs: 4000, price: 25 },
+      fishcake:   { name: "魚板",   cookMs: 3200, price: 15 },
+      tofu:       { name: "豆腐",   cookMs: 3400, price: 15 },
+      corn:       { name: "玉米筍", cookMs: 3500, price: 15 },
+      crabstick:  { name: "蟹肉棒", cookMs: 3200, price: 20 }
     };
 
-    const MODE_CONFIG = {
-      easy: {
-        name: "簡單模式", waitSec: 60, multiBowlChance: 0.3,
+    const STAGES = [
+      {
+        label: "第一關 · 簡單",
+        targetOrders: 10,
+        waitSec: 50,
+        multiBowlChance: 0.25,
         noodles: ["noodle", "udon"],
         toppings: ["veg", "egg", "pork", "clam", "meatball"]
       },
-      normal: {
-        name: "普通模式", waitSec: 60, multiBowlChance: 0.45,
+      {
+        label: "第二關 · 普通",
+        targetOrders: 15,
+        waitSec: 55,
+        multiBowlChance: 0.4,
         noodles: ["noodle", "udon", "vermicelli"],
         toppings: ["veg", "egg", "pork", "clam", "meatball", "beef", "shrimp", "fishcake"]
       },
-      hard: {
-        name: "困難模式", waitSec: 60, multiBowlChance: 0.6,
+      {
+        label: "第三關 · 困難",
+        targetOrders: 15,
+        waitSec: 60,
+        multiBowlChance: 0.55,
         noodles: ["noodle", "udon", "vermicelli", "instant"],
         toppings: ["veg", "egg", "pork", "clam", "meatball", "beef", "shrimp", "fishcake", "tofu", "corn", "crabstick"]
       }
-    };
+    ];
 
     const BROTH_INFO = {
       original: { name: "原味", color: "#C69546", c1: "#F5DDA8", c2: "#CFA04E", c3: "#8F6220", label: "#D4A359" },
@@ -551,14 +547,22 @@
     const BROTH_KEYS = ["original", "shacha", "kimchi"];
 
     let state = {
-      mode: "normal",
+      stageIdx: 0,
       lives: 3,
-      score: 0, combo: 0, served: 0,
-      orders: [], selectedOrderId: null,
-      potBroth: null, potList: [],
+      stageOrdersDone: 0,
+      totalScore: 0,
+      combo: 0,
+      orders: [],
+      selectedOrderId: null,
+      potBroth: null,
+      potList: [],
       pourAnim: null,
-      nextId: 1, tickTimer: null, running: false
+      nextId: 1,
+      tickTimer: null,
+      running: false
     };
+
+    function currentStage() { return STAGES[state.stageIdx]; }
 
     function lerpColor(rgb1, rgb2, p) {
       const t = Math.max(0, Math.min(1, p));
@@ -611,25 +615,23 @@
         cEdge = lerpColor([195, 205, 210], [218, 224, 228], p);
         cMain = `rgba(248, 252, 255, ${0.55 + p * 0.3})`;
         wEdge = 7; wMain = 4.5; count = 8; wave = 34;
-      } else { // instant 泡麵
+      } else {
         cEdge = lerpColor([196, 134, 42], [184, 120, 28], p);
         cMain = lerpColor([246, 204, 92], [252, 214, 110], p);
         wEdge = 10 + p * 2; wMain = 7 + p * 2; count = 6; wave = 42;
       }
-
       if (!isIcon) {
         ctx.shadowColor = "rgba(30,15,5,0.32)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
       }
       for (let n = 0; n < count; n++) {
         const y0 = (n - (count - 1) / 2) * (isIcon ? 28 : 14);
         ctx.beginPath();
-        const x1 = -105, x2 = 105;
-        ctx.moveTo(x1, y0 + Math.sin(n + t) * 4);
+        ctx.moveTo(-105, y0 + Math.sin(n + t) * 4);
         if (id === "instant") {
           ctx.bezierCurveTo(-55, y0 - wave, -15, y0 + wave, 15, y0 - wave * 0.6);
-          ctx.bezierCurveTo(45, y0 - wave, 75, y0 + wave, x2, y0 - 6);
+          ctx.bezierCurveTo(45, y0 - wave, 75, y0 + wave, 105, y0 - 6);
         } else {
-          ctx.bezierCurveTo(-35, y0 - wave, 35, y0 + wave, x2, y0 - 6);
+          ctx.bezierCurveTo(-35, y0 - wave, 35, y0 + wave, 105, y0 - 6);
         }
         ctx.strokeStyle = cEdge; ctx.lineWidth = wEdge; ctx.stroke();
         ctx.strokeStyle = cMain; ctx.lineWidth = wMain; ctx.stroke();
@@ -756,7 +758,7 @@
     }
 
     function renderPrepZones() {
-      const cfg = MODE_CONFIG[state.mode];
+      const cfg = currentStage();
       document.getElementById("noodleLabel").innerText = `02 · 麵食區（共 ${cfg.noodles.length} 種）`;
       const nGrid = document.getElementById("noodleGrid");
       nGrid.innerHTML = "";
@@ -925,7 +927,7 @@
     }
 
     function generateBowl() {
-      const cfg = MODE_CONFIG[state.mode];
+      const cfg = currentStage();
       const broth = BROTH_KEYS[Math.floor(Math.random() * BROTH_KEYS.length)];
       const noodleId = cfg.noodles[Math.floor(Math.random() * cfg.noodles.length)];
       const items = { [noodleId]: 1 };
@@ -950,15 +952,21 @@
       showMsg("已倒掉重煮（不會扣愛心喔）");
     }
 
-    function startGame(mode) {
-      state.mode = mode;
+    function startStage(stageIdx) {
+      if (stageIdx === 0) state.totalScore = 0;
+      state.stageIdx = stageIdx;
       state.lives = 3;
-      state.score = 0; state.combo = 0; state.served = 0;
-      state.orders = []; state.selectedOrderId = null; state.running = true;
+      state.stageOrdersDone = 0;
+      state.combo = 0;
+      state.orders = [];
+      state.selectedOrderId = null;
+      state.running = true;
       renderPrepZones();
       clearPot();
       document.getElementById("overlay").classList.add("hidden");
-      showMsg(`已進入${MODE_CONFIG[mode].name}！${MODE_CONFIG[mode].noodles.length} 種麵食＋${MODE_CONFIG[mode].toppings.length} 種食材`);
+
+      const cfg = currentStage();
+      showMsg(`【${cfg.label}】開始！完成 ${cfg.targetOrders} 張訂單過關（每張 ${cfg.waitSec} 秒）`);
 
       spawnOrder(); spawnOrder(); updateHUD();
       clearInterval(state.tickTimer);
@@ -980,7 +988,7 @@
           }
           updateHUD();
           if (state.lives <= 0) {
-            endGame("愛心扣光了！今日打烊結算");
+            showStageFail();
             return;
           } else {
             showMsg(`客人等太久離開了！扣除 ${expired.length} 顆愛心（剩餘 ${state.lives} 顆）`);
@@ -991,19 +999,51 @@
       }, 200);
     }
 
-    function endGame(title) {
+    function showStageClear() {
       state.running = false;
       clearInterval(state.tickTimer);
-      document.getElementById("modalTitle").innerText = title;
-      document.getElementById("modalDesc").innerHTML =
-        `模式：<b>${MODE_CONFIG[state.mode].name}</b>（不限時間）<br>` +
-        `共售出 <b>${state.served}</b> 碗鍋燒麵<br>` +
-        `今日營業額：<b style="color:#6F8271;font-size:1.5rem;">$${state.score}</b><br><br>想再挑戰哪一種難度？`;
+      const cfg = currentStage();
+      const isLast = state.stageIdx === STAGES.length - 1;
+
+      if (isLast) {
+        document.getElementById("modalTitle").innerText = "🎉 恭喜全部通關！";
+        document.getElementById("modalBody").innerHTML =
+          `<p style="color:#5C4E40; font-size:0.95rem; line-height:1.8;">` +
+          `你已成功完成全部三關挑戰，成為 JY 鍋燒麵店王牌主廚！<br>` +
+          `累積總營業額：<b style="color:#6F8271; font-size:1.55rem;">$${state.totalScore}</b></p>`;
+        document.getElementById("modalActions").innerHTML =
+          `<button class="btn-action" onclick="startStage(0)">從第一關重新挑戰</button>`;
+      } else {
+        const next = STAGES[state.stageIdx + 1];
+        document.getElementById("modalTitle").innerText = `✨ ${cfg.label} 過關！`;
+        document.getElementById("modalBody").innerHTML =
+          `<p style="color:#5C4E40; font-size:0.95rem; line-height:1.8;">` +
+          `已完成 <b>${cfg.targetOrders}/${cfg.targetOrders}</b> 張訂單！<br>` +
+          `目前累積營業額：<b style="color:#6F8271; font-size:1.4rem;">$${state.totalScore}</b><br><br>` +
+          `下一關：<b>${next.label}</b><br>（需完成 ${next.targetOrders} 張訂單｜每張 ${next.waitSec} 秒）</p>`;
+        document.getElementById("modalActions").innerHTML =
+          `<button class="btn-action" onclick="startStage(${state.stageIdx + 1})">前進下一關</button>`;
+      }
+      document.getElementById("overlay").classList.remove("hidden");
+    }
+
+    function showStageFail() {
+      state.running = false;
+      clearInterval(state.tickTimer);
+      const cfg = currentStage();
+      document.getElementById("modalTitle").innerText = "💔 愛心扣光了";
+      document.getElementById("modalBody").innerHTML =
+        `<p style="color:#5C4E40; font-size:0.95rem; line-height:1.8;">` +
+        `【${cfg.label}】挑戰失敗<br>` +
+        `本關完成進度：<b>${state.stageOrdersDone}/${cfg.targetOrders}</b> 張訂單<br>` +
+        `累積營業額：<b style="color:#6F8271;">$${state.totalScore}</b></p>`;
+      document.getElementById("modalActions").innerHTML =
+        `<button class="btn-action" onclick="startStage(${state.stageIdx})">重試本關</button>`;
       document.getElementById("overlay").classList.remove("hidden");
     }
 
     function spawnOrder() {
-      const cfg = MODE_CONFIG[state.mode];
+      const cfg = currentStage();
       const emoji = CUST_EMOJIS[Math.floor(Math.random() * CUST_EMOJIS.length)];
       const bowlCount = Math.random() < cfg.multiBowlChance ? 2 : 1;
       const bowls = [];
@@ -1085,8 +1125,7 @@
 
       state.combo++;
       const bonus = Math.min(state.combo * 10, 50);
-      state.score += curBowl.price + bonus;
-      state.served++;
+      state.totalScore += curBowl.price + bonus;
       state.potBroth = null;
       state.potList = [];
       state.pourAnim = null;
@@ -1098,19 +1137,27 @@
         order.remainingSec = order.maxWaitSec;
         showMsg(`完成 1 碗 +$${curBowl.price}（這位客人還有 ${order.bowls.length - order.currentBowlIdx} 碗）`);
       } else {
-        showMsg(`整單上菜完成 +$${curBowl.price}（連擊 +$${bonus}）`);
+        state.stageOrdersDone++;
+        showMsg(`整單完成 +$${curBowl.price}（本關進度 ${state.stageOrdersDone}/${currentStage().targetOrders}）`);
         state.orders = state.orders.filter(o => o.id !== order.id);
         state.selectedOrderId = state.orders[0]?.id || null;
+
+        if (state.stageOrdersDone >= currentStage().targetOrders) {
+          updateHUD();
+          showStageClear();
+          return;
+        }
         spawnOrder();
       }
       updateHUD(); renderOrders();
     }
 
     function updateHUD() {
-      document.getElementById("modeBadge").innerText = MODE_CONFIG[state.mode].name;
+      const cfg = currentStage();
+      document.getElementById("stageBadge").innerText = cfg.label;
       document.getElementById("livesDisplay").innerText = "❤️".repeat(state.lives) + "🤍".repeat(Math.max(0, 3 - state.lives));
-      document.getElementById("score").innerText = state.score;
-      document.getElementById("served").innerText = state.served;
+      document.getElementById("orderProgress").innerText = `${state.stageOrdersDone}/${cfg.targetOrders}`;
+      document.getElementById("score").innerText = state.totalScore;
     }
 
     function showMsg(t) { document.getElementById("feedbackMsg").innerText = t; }
