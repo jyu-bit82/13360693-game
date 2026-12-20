@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>JY 鍋燒麵店 · Noodle Studio</title>
   <style>
+    /* CSS 區塊 1 全域基礎設定與背景版面 */
     * { box-sizing: border-box; user-select: none; -webkit-user-drag: none; }
     body {
       margin: 0;
@@ -31,7 +32,7 @@
       border-right: 1px solid #EAE0D5;
     }
 
-    /* 1. INS 風雙框招牌列 */
+    /*CSS 區塊 2 頂部招牌與 HUD 狀態列（關卡 / 愛心 / 進度 / 營業額） */
     .shop-header {
       background: #FFFFFF;
       padding: 12px 20px;
@@ -77,7 +78,7 @@
       font-weight: 800;
     }
 
-    /* 2. 客區（乾淨 INS 風） */
+    /* CSS 區塊 3 客區（點餐對話氣泡、倒數進度條、顧客圓形頭像） */
     .customer-window {
       background-color: #F4EDE4;
       background-image:
@@ -87,9 +88,9 @@
       display: flex;
       align-items: flex-end;
       justify-content: space-around;
-      padding: 20px 18px 0;
+      padding: 16px 18px 0;
       gap: 14px;
-      min-height: 220px;
+      min-height: 226px;
       border-bottom: 12px solid #DFC6AA;
     }
     .customer-slot {
@@ -113,7 +114,7 @@
       border-radius: 18px;
       padding: 10px 12px;
       width: 100%;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       position: relative;
       box-shadow: 0 6px 18px rgba(74, 63, 53, 0.06);
       transition: transform 0.15s, border-color 0.15s;
@@ -177,14 +178,28 @@
     .item-tag b { color: #B86B43; margin-left: 2px; }
     .patience-bar { height: 5px; background: #EFE7DD; border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .patience-fill { height: 100%; border-radius: 999px; transition: width 0.2s linear; }
-    .customer-avatar {
-      font-size: 4rem;
-      line-height: 1;
-      filter: drop-shadow(0 6px 8px rgba(74, 63, 53, 0.14));
+
+    /* 顧客圓形頭像外框 */
+    .customer-avatar-box {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border: 2px solid #E5D6C5;
+      background: #FFFBF5;
+      overflow: hidden;
       margin-bottom: -4px;
+      box-shadow: 0 4px 10px rgba(74, 63, 53, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .customer-avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
-    /* 3. INS 風奶油工作台 */
+    /* CSS 區塊 4 廚房工作台（左側爐具＋熟度表、右側滿版備菜區 */
     .kitchen-bench {
       padding: 16px;
       display: grid;
@@ -199,6 +214,7 @@
       .customer-slot { min-width: 45%; }
     }
 
+    /* 爐具與鍋子 */
     .stove-card {
       background: #FFFFFF;
       border-radius: 24px;
@@ -244,6 +260,7 @@
     }
     #potCanvas.drag-over { transform: scale(1.04); }
 
+    /* 熟度進度面板 */
     .doneness-panel {
       flex: 1;
       min-width: 146px;
@@ -281,6 +298,7 @@
     .d-fill { height: 100%; border-radius: 999px; background: #D4A373; transition: width 0.1s linear; }
     .d-fill.done { background: #7D9680; }
 
+    /* 右側備菜區（高湯 / 麵食 / 食材） */
     .prep-station {
       background: #F4EDE4;
       border-radius: 24px;
@@ -314,7 +332,7 @@
       .grid-4 { grid-template-columns: repeat(3, 1fr); }
     }
 
-    /* 滿版寫實食材格 */
+    /* 滿版寫實食材格子 */
     .drag-item {
       position: relative;
       background: #EFE7DC;
@@ -351,6 +369,7 @@
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
     }
 
+    /*CSS 區塊 5 操作按鈕、提示列、拖曳影子、彈窗遮罩*/
     .actions { display: flex; gap: 10px; margin-top: 6px; }
     .btn-primary, .btn-danger, .btn-action {
       border: none;
@@ -429,6 +448,7 @@
 </head>
 <body>
   <div class="shop-scene">
+    <!-- HTML 區塊 1 頂部招牌與 HUD -->
     <div class="shop-header">
       <div class="signboard">
         <div>
@@ -439,14 +459,17 @@
       <div class="hud">
         <div class="mode-pill" id="stageBadge">第一關 · 簡單</div>
         <div class="lives-box" id="livesDisplay">❤️❤️❤️</div>
-        <div>ORDER <span id="orderProgress">0/10</span></div>
+        <div>ORDER <span id="orderProgress">0/8</span></div>
         <div>SALES $<span id="score">0</span></div>
       </div>
     </div>
 
+    <!--HTML 區塊 2 客區（動態生成顧客與訂單） -->
     <div class="customer-window" id="orderArea"></div>
 
+    <!-- HTML 區塊 3 廚房工作台 -->
     <div class="kitchen-bench">
+      <!-- 左側：煮鍋與熟度條 -->
       <div class="stove-card">
         <div class="pot-and-meter">
           <div class="burner" id="burnerRing">
@@ -459,6 +482,7 @@
         </div>
       </div>
 
+      <!-- 右側：備菜區（高湯 / 麵食 / 食材）與按鈕 -->
       <div class="prep-station">
         <div class="tray-label">01 · 高湯區（拖曳進鍋倒湯）</div>
         <div class="grid-3">
@@ -489,17 +513,19 @@
       </div>
     </div>
 
+    <!-- HTML 區塊 4 底部提示訊息列 -->
     <div class="msg-bar" id="feedbackMsg">準備好開始營業了嗎？完成三關挑戰即可通關！</div>
   </div>
 
+  <!-- HTML 區塊 5 開場／過關／失敗彈窗 -->
   <div class="overlay" id="overlay">
     <div class="modal">
       <h2 id="modalTitle">JY 鍋燒麵店</h2>
       <div id="modalBody">
         <p style="color:#6B5E51; font-size:0.9rem; margin:0 0 8px;">三關闖關制，每關完成目標訂單才能前進下一關：</p>
         <div class="stage-list">
-          <div><b>第一關（簡單）：</b>10 張訂單｜每張 50 秒（2 麵＋5 配料）</div>
-          <div><b>第二關（普通）：</b>15 張訂單｜每張 55 秒（3 麵＋8 配料）</div>
+          <div><b>第一關（簡單）：</b>8 張訂單｜每張 50 秒（2 麵＋5 配料）</div>
+          <div><b>第二關（普通）：</b>12 張訂單｜每張 55 秒（3 麵＋8 配料）</div>
           <div><b>第三關（困難）：</b>15 張訂單｜每張 60 秒（4 麵＋11 配料）</div>
         </div>
         <p style="color:#8E7B68; font-size:0.82rem; margin:0;">每關 3 顆愛心 ❤️❤️❤️｜客人超時扣心，倒掉重煮不扣心</p>
@@ -511,8 +537,10 @@
   </div>
 
   <script>
+    /*JS 區塊 1 遊戲常數設定（食材、關卡目標、高湯、顧客頭像） */
     const NOODLE_KEYS = ["noodle", "udon", "vermicelli", "instant"];
 
+    // 食材屬性：名稱、煮熟時間(毫秒)、售價、是否為麵類
     const ITEM_META = {
       noodle:     { name: "意麵",   cookMs: 4000, price: 0,  isNoodle: true },
       udon:       { name: "烏龍麵", cookMs: 4200, price: 10, isNoodle: true },
@@ -531,14 +559,15 @@
       crabstick:  { name: "蟹肉棒", cookMs: 3200, price: 20 }
     };
 
+    // 三關設定：第一關 8 張、第二關 12 張、第三關 15 張
     const STAGES = [
       {
-        label: "第一關 · 簡單", targetOrders: 10, waitSec: 50, multiBowlChance: 0.25,
+        label: "第一關 · 簡單", targetOrders: 8, waitSec: 50, multiBowlChance: 0.25,
         noodles: ["noodle", "udon"],
         toppings: ["veg", "egg", "pork", "clam", "meatball"]
       },
       {
-        label: "第二關 · 普通", targetOrders: 15, waitSec: 55, multiBowlChance: 0.4,
+        label: "第二關 · 普通", targetOrders: 12, waitSec: 55, multiBowlChance: 0.4,
         noodles: ["noodle", "udon", "vermicelli"],
         toppings: ["veg", "egg", "pork", "clam", "meatball", "beef", "shrimp", "fishcake"]
       },
@@ -549,14 +578,26 @@
       }
     ];
 
+    // 高湯顏色與漸層設定
     const BROTH_INFO = {
       original: { name: "原味", color: "#C69546", c1: "#F7DFA2", c2: "#D4A14E", c3: "#8E5E1B", label: "#D4A359" },
       shacha:   { name: "沙茶", color: "#8C6849", c1: "#B07A4B", c2: "#6F4322", c3: "#341B08", label: "#7D5436" },
       kimchi:   { name: "泡菜", color: "#C66452", c1: "#EF7657", c2: "#BC3B23", c3: "#68190B", label: "#C64B38" }
     };
-    const CUST_EMOJIS = ["👨", "👩", "🧑", "👴", "👵", "🧑‍🎓"];
+
+    // 6 位 AI 客人頭像（請確保資料夾內有 c0.png ~ c5.png）
+    const CUSTOMERS = [
+      { name: "老饕阿公", img: "c0.png" },
+      { name: "眼鏡女學生", img: "c1.png" },
+      { name: "愛吃麵OL", img: "c2.png" },
+      { name: "滑板少年", img: "c3.png" },
+      { name: "慈祥阿嬤", img: "c4.png" },
+      { name: "加班上班族", img: "c5.png" }
+    ];
+
     const BROTH_KEYS = ["original", "shacha", "kimchi"];
 
+    /* JS 區塊 2 遊戲狀態與共用工具函式 */
     let state = {
       stageIdx: 0, lives: 3, stageOrdersDone: 0, totalScore: 0, combo: 0,
       orders: [], selectedOrderId: null, potBroth: null, potList: [],
@@ -578,14 +619,13 @@
       return counts;
     }
 
-    // ---- 寫實滿版備菜區繪圖 ----
+    /* JS 區塊 3 右側備菜區：滿版寫實高湯與食材 Canvas 繪圖 */
     function drawFullBroth(ctx, w, h, id) {
       const b = BROTH_INFO[id];
       const g = ctx.createRadialGradient(w * 0.38, h * 0.32, 10, w * 0.5, h * 0.5, w * 0.72);
       g.addColorStop(0, b.c1); g.addColorStop(0.55, b.c2); g.addColorStop(1, b.c3);
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
-      // 油花與湯面高光
       ctx.save();
       for (let i = 0; i < 14; i++) {
         const x = (i * 37 + 19) % w, y = (i * 53 + 11) % h, r = 3 + (i % 5) * 2.2;
@@ -593,14 +633,12 @@
         ctx.beginPath(); ctx.ellipse(x, y, r * 1.4, r, (i % 4) * 0.5, 0, Math.PI * 2); ctx.fill();
       }
       if (id === "kimchi") {
-        // 辣椒籽與泡菜碎
         ctx.fillStyle = "rgba(180,30,10,0.5)";
         for (let i = 0; i < 18; i++) {
           ctx.beginPath(); ctx.arc((i * 41 + 9) % w, (i * 29 + 17) % h, 2.2, 0, Math.PI * 2); ctx.fill();
         }
       }
       if (id === "shacha") {
-        // 沙茶顆粒感
         ctx.fillStyle = "rgba(45,20,5,0.35)";
         for (let i = 0; i < 28; i++) {
           ctx.beginPath(); ctx.arc((i * 31 + 7) % w, (i * 19 + 5) % h, 1.8, 0, Math.PI * 2); ctx.fill();
@@ -618,14 +656,12 @@
 
       if (BROTH_INFO[id]) { drawFullBroth(ctx, w, h, id); return; }
 
-      // 不鏽鋼／木質備菜盒底色
       const bg = ctx.createLinearGradient(0, 0, 0, h);
       bg.addColorStop(0, "#F5EFE6"); bg.addColorStop(1, "#E2D6C5");
       ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
       ctx.save();
       if (NOODLE_KEYS.includes(id)) {
-        // 滿版寫實麵條堆
         const cfg = {
           noodle:     { e: "#9E6F2B", m: "#E8C170", h: "#FFF0C2", lw: 13, step: 15, amp: 14 },
           udon:       { e: "#C7BFB2", m: "#FBF8F1", h: "#FFFFFF", lw: 22, step: 22, amp: 10 },
@@ -645,7 +681,6 @@
           ctx.globalAlpha = 1;
         }
       } else if (id === "veg") {
-        // 層層疊疊寫實青菜
         const leaves = [
           [40, 95, 72, 42, -0.4, "#2F6F28", "#65B04C"],
           [130, 100, 74, 42, 0.35, "#367A2E", "#75C255"],
@@ -664,7 +699,6 @@
           ctx.restore();
         });
       } else if (id === "egg") {
-        // 滿版滑嫩生蛋／太陽蛋
         ctx.fillStyle = "rgba(255,253,246,0.96)";
         ctx.shadowColor = "rgba(90,70,50,0.18)"; ctx.shadowBlur = 10;
         ctx.beginPath();
@@ -677,7 +711,6 @@
         ctx.fillStyle = "rgba(255,255,255,0.65)";
         ctx.beginPath(); ctx.ellipse(w * 0.4, h * 0.38, 12, 6, -0.45, 0, Math.PI * 2); ctx.fill();
       } else if (id === "pork" || id === "beef") {
-        // 滿版疊放薄切肉片＋油花
         const isPork = id === "pork";
         for (let i = 0; i < 3; i++) {
           ctx.save(); ctx.translate(w * (0.28 + i * 0.22), h * (0.42 + (i % 2) * 0.18)); ctx.rotate(-0.3 + i * 0.22);
@@ -698,7 +731,6 @@
           ctx.restore();
         }
       } else if (id === "clam") {
-        // 多顆放射紋路蛤蜊
         const shells = [[54, 88, 38, -0.3], [122, 74, 42, 0.25], [88, 44, 34, 0.1]];
         shells.forEach(([x, y, r, rot]) => {
           ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
@@ -714,7 +746,6 @@
           ctx.restore();
         });
       } else if (id === "meatball") {
-        // 滿版十字切花貢丸
         const balls = [[52, 82, 38], [126, 78, 40], [88, 42, 36]];
         balls.forEach(([x, y, r]) => {
           ctx.save(); ctx.translate(x, y);
@@ -730,7 +761,6 @@
           ctx.restore();
         });
       } else if (id === "shrimp") {
-        // 滿版鮮蝦
         for (let i = 0; i < 2; i++) {
           ctx.save(); ctx.translate(w * (0.36 + i * 0.28), h * (0.56 - i * 0.08)); ctx.rotate(i ? 0.3 : -0.3);
           const sg = ctx.createLinearGradient(-34, -26, 34, 26);
@@ -808,7 +838,19 @@
       cfg.toppings.forEach(id => iGrid.appendChild(buildItemTile(id)));
     }
 
-    // ---- 鍋內渲染（維持原本寫實熟度變化） ----
+    /* JS 區塊 4 左側煮鍋動畫、倒湯水壺與熟度進度更新*/
+    const canvas = document.getElementById("potCanvas");
+    const ctx = canvas.getContext("2d");
+    const bubbles = Array.from({ length: 12 }, () => ({
+      x: 110 + Math.random() * 172, y: 110 + Math.random() * 172,
+      r: 2 + Math.random() * 5, phase: Math.random() * Math.PI * 2, speed: 0.03 + Math.random() * 0.03
+    }));
+
+    const SLOT_POS = [
+      [130, 140, -0.3], [260, 140, 0.4], [140, 250, -0.5], [250, 245, 0.3],
+      [196, 120, 0.1], [196, 270, -0.2], [125, 196, -0.4], [266, 196, 0.3]
+    ];
+
     function drawPitcher(ctx, brothId) {
       const b = BROTH_INFO[brothId];
       ctx.save();
@@ -831,6 +873,103 @@
       ctx.restore();
     }
 
+    function drawPotFrame(ts) {
+      const t = ts * 0.001, now = Date.now();
+      ctx.clearRect(0, 0, 392, 392);
+
+      ctx.save();
+      ctx.beginPath(); ctx.arc(196, 196, 190, 0, Math.PI * 2);
+      ctx.fillStyle = "#EAE0D5"; ctx.fill();
+      ctx.lineWidth = 14; ctx.strokeStyle = "#FFFDF9"; ctx.stroke();
+      ctx.lineWidth = 3; ctx.strokeStyle = "#C8A986"; ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath(); ctx.arc(196, 196, 180, 0, Math.PI * 2); ctx.clip();
+
+      if (!state.potBroth) {
+        const g = ctx.createRadialGradient(160, 150, 20, 196, 196, 185);
+        g.addColorStop(0, "#EFE7DC"); g.addColorStop(1, "#D8CBBC");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 392, 392);
+        ctx.fillStyle = "#8C7B6B"; ctx.font = "bold 21px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("將高湯區拖曳", 196, 188); ctx.fillText("進鍋倒入湯底", 196, 218);
+      } else {
+        const b = BROTH_INFO[state.potBroth];
+        const sg = ctx.createRadialGradient(165, 150, 20, 196, 196, 190);
+        sg.addColorStop(0, b.c1); sg.addColorStop(0.65, b.c2); sg.addColorStop(1, b.c3);
+        ctx.fillStyle = sg; ctx.fillRect(0, 0, 392, 392);
+
+        state.potList.filter(e => NOODLE_KEYS.includes(e.id)).forEach((entry, i) => {
+          const p = getCookProgress(entry, now);
+          ctx.save();
+          ctx.translate(196, 206 + (i - 0.5) * 12 + Math.sin((t + i) * 2.2) * (1.2 + p * 1.4));
+          drawNoodleInPot(ctx, entry.id, p, t * (1 + p));
+          ctx.restore();
+        });
+
+        state.potList.filter(e => !NOODLE_KEYS.includes(e.id)).forEach((entry, idx) => {
+          const pos = SLOT_POS[idx % SLOT_POS.length];
+          const p = getCookProgress(entry, now);
+          ctx.save();
+          ctx.translate(pos[0], pos[1] + Math.sin(t * 2.2 + idx) * 2.2);
+          ctx.rotate(pos[2]);
+          drawIngredientInPot(ctx, entry.id, p);
+          ctx.restore();
+        });
+
+        ctx.save();
+        const gloss = ctx.createLinearGradient(80, 60, 240, 170);
+        gloss.addColorStop(0, "rgba(255,255,255,0.22)"); gloss.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = gloss; ctx.beginPath(); ctx.ellipse(144, 104, 88, 30, -0.35, 0, Math.PI * 2); ctx.fill();
+        bubbles.forEach(bl => {
+          bl.phase += bl.speed; const s = (Math.sin(bl.phase) + 1) * 0.5;
+          ctx.beginPath(); ctx.arc(bl.x, bl.y, bl.r * (0.4 + s * 0.8), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${s * 0.48})`; ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      if (state.pourAnim) {
+        const elapsed = now - state.pourAnim.startAt, progress = elapsed / state.pourAnim.duration;
+        if (progress >= 1) state.pourAnim = null;
+        else {
+          const b = BROTH_INFO[state.pourAnim.brothId], r = 16 + progress * 120;
+          ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${(1 - progress) * 0.7})`; ctx.lineWidth = 4 * (1 - progress);
+          ctx.beginPath(); ctx.arc(196, 200, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(196, 200, r * 0.65, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          ctx.save(); ctx.strokeStyle = b.c1; ctx.globalAlpha = Math.max(0, Math.min(1, progress < 0.8 ? 0.92 : (1 - progress) * 4.5));
+          ctx.lineWidth = 14 + Math.sin(elapsed * 0.04) * 3; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(248, 86); ctx.quadraticCurveTo(212, 132, 196, 200); ctx.stroke(); ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      if (state.pourAnim) {
+        const progress = (now - state.pourAnim.startAt) / state.pourAnim.duration;
+        ctx.save(); ctx.translate(290, 86); ctx.rotate(-0.78 * Math.sin(Math.min(1, progress) * Math.PI));
+        ctx.scale(1.15, 1.15); ctx.translate(-50, -50); drawPitcher(ctx, state.pourAnim.brothId); ctx.restore();
+      }
+
+      updateDonenessPanel(now);
+      requestAnimationFrame(drawPotFrame);
+    }
+
+    function updateDonenessPanel(now) {
+      const box = document.getElementById("donenessList");
+      if (state.potList.length === 0) { box.innerHTML = `<div class="doneness-empty">尚未加入配料</div>`; return; }
+      box.innerHTML = state.potList.map(entry => {
+        const pct = Math.round(getCookProgress(entry, now) * 100), done = pct >= 100;
+        return `<div class="doneness-row">
+          <div class="doneness-row-top"><span>${ITEM_META[entry.id].name}</span>
+          <span class="pct ${done ? 'done' : ''}">${done ? '100% 全熟' : pct + '%'}</span></div>
+          <div class="d-bar"><div class="d-fill ${done ? 'done' : ''}" style="width:${pct}%;"></div></div>
+        </div>`;
+      }).join("");
+    }
+
+    requestAnimationFrame(drawPotFrame);
+
+    /*JS 區塊 5 鍋內麵條與配料繪製（隨熟度變色） */
     function drawNoodleInPot(ctx, id, p, t) {
       ctx.save(); ctx.lineCap = "round";
       let cEdge, cMain, wEdge, wMain, count, wave;
@@ -946,114 +1085,7 @@
       ctx.restore();
     }
 
-    const canvas = document.getElementById("potCanvas");
-    const ctx = canvas.getContext("2d");
-    const bubbles = Array.from({ length: 12 }, () => ({
-      x: 110 + Math.random() * 172, y: 110 + Math.random() * 172,
-      r: 2 + Math.random() * 5, phase: Math.random() * Math.PI * 2, speed: 0.03 + Math.random() * 0.03
-    }));
-
-    const SLOT_POS = [
-      [130, 140, -0.3], [260, 140, 0.4], [140, 250, -0.5], [250, 245, 0.3],
-      [196, 120, 0.1], [196, 270, -0.2], [125, 196, -0.4], [266, 196, 0.3]
-    ];
-
-    function drawPotFrame(ts) {
-      const t = ts * 0.001, now = Date.now();
-      ctx.clearRect(0, 0, 392, 392);
-
-      ctx.save();
-      ctx.beginPath(); ctx.arc(196, 196, 190, 0, Math.PI * 2);
-      ctx.fillStyle = "#EAE0D5"; ctx.fill();
-      ctx.lineWidth = 14; ctx.strokeStyle = "#FFFDF9"; ctx.stroke();
-      ctx.lineWidth = 3; ctx.strokeStyle = "#C8A986"; ctx.stroke();
-      ctx.restore();
-
-      ctx.save();
-      ctx.beginPath(); ctx.arc(196, 196, 180, 0, Math.PI * 2); ctx.clip();
-
-      if (!state.potBroth) {
-        const g = ctx.createRadialGradient(160, 150, 20, 196, 196, 185);
-        g.addColorStop(0, "#EFE7DC"); g.addColorStop(1, "#D8CBBC");
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 392, 392);
-        ctx.fillStyle = "#8C7B6B"; ctx.font = "bold 21px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("將高湯區拖曳", 196, 188); ctx.fillText("進鍋倒入湯底", 196, 218);
-      } else {
-        const b = BROTH_INFO[state.potBroth];
-        const sg = ctx.createRadialGradient(165, 150, 20, 196, 196, 190);
-        sg.addColorStop(0, b.c1); sg.addColorStop(0.65, b.c2); sg.addColorStop(1, b.c3);
-        ctx.fillStyle = sg; ctx.fillRect(0, 0, 392, 392);
-
-        state.potList.filter(e => NOODLE_KEYS.includes(e.id)).forEach((entry, i) => {
-          const p = getCookProgress(entry, now);
-          ctx.save();
-          ctx.translate(196, 206 + (i - 0.5) * 12 + Math.sin((t + i) * 2.2) * (1.2 + p * 1.4));
-          drawNoodleInPot(ctx, entry.id, p, t * (1 + p));
-          ctx.restore();
-        });
-
-        state.potList.filter(e => !NOODLE_KEYS.includes(e.id)).forEach((entry, idx) => {
-          const pos = SLOT_POS[idx % SLOT_POS.length];
-          const p = getCookProgress(entry, now);
-          ctx.save();
-          ctx.translate(pos[0], pos[1] + Math.sin(t * 2.2 + idx) * 2.2);
-          ctx.rotate(pos[2]);
-          drawIngredientInPot(ctx, entry.id, p);
-          ctx.restore();
-        });
-
-        ctx.save();
-        const gloss = ctx.createLinearGradient(80, 60, 240, 170);
-        gloss.addColorStop(0, "rgba(255,255,255,0.22)"); gloss.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = gloss; ctx.beginPath(); ctx.ellipse(144, 104, 88, 30, -0.35, 0, Math.PI * 2); ctx.fill();
-        bubbles.forEach(bl => {
-          bl.phase += bl.speed; const s = (Math.sin(bl.phase) + 1) * 0.5;
-          ctx.beginPath(); ctx.arc(bl.x, bl.y, bl.r * (0.4 + s * 0.8), 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255,255,255,${s * 0.48})`; ctx.fill();
-        });
-        ctx.restore();
-      }
-
-      if (state.pourAnim) {
-        const elapsed = now - state.pourAnim.startAt, progress = elapsed / state.pourAnim.duration;
-        if (progress >= 1) state.pourAnim = null;
-        else {
-          const b = BROTH_INFO[state.pourAnim.brothId], r = 16 + progress * 120;
-          ctx.save(); ctx.strokeStyle = `rgba(255,255,255,${(1 - progress) * 0.7})`; ctx.lineWidth = 4 * (1 - progress);
-          ctx.beginPath(); ctx.arc(196, 200, r, 0, Math.PI * 2); ctx.stroke();
-          ctx.beginPath(); ctx.arc(196, 200, r * 0.65, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-          ctx.save(); ctx.strokeStyle = b.c1; ctx.globalAlpha = Math.max(0, Math.min(1, progress < 0.8 ? 0.92 : (1 - progress) * 4.5));
-          ctx.lineWidth = 14 + Math.sin(elapsed * 0.04) * 3; ctx.lineCap = "round";
-          ctx.beginPath(); ctx.moveTo(248, 86); ctx.quadraticCurveTo(212, 132, 196, 200); ctx.stroke(); ctx.restore();
-        }
-      }
-      ctx.restore();
-
-      if (state.pourAnim) {
-        const progress = (now - state.pourAnim.startAt) / state.pourAnim.duration;
-        ctx.save(); ctx.translate(290, 86); ctx.rotate(-0.78 * Math.sin(Math.min(1, progress) * Math.PI));
-        ctx.scale(1.15, 1.15); ctx.translate(-50, -50); drawPitcher(ctx, state.pourAnim.brothId); ctx.restore();
-      }
-
-      updateDonenessPanel(now);
-      requestAnimationFrame(drawPotFrame);
-    }
-
-    function updateDonenessPanel(now) {
-      const box = document.getElementById("donenessList");
-      if (state.potList.length === 0) { box.innerHTML = `<div class="doneness-empty">尚未加入配料</div>`; return; }
-      box.innerHTML = state.potList.map(entry => {
-        const pct = Math.round(getCookProgress(entry, now) * 100), done = pct >= 100;
-        return `<div class="doneness-row">
-          <div class="doneness-row-top"><span>${ITEM_META[entry.id].name}</span>
-          <span class="pct ${done ? 'done' : ''}">${done ? '100% 全熟' : pct + '%'}</span></div>
-          <div class="d-bar"><div class="d-fill ${done ? 'done' : ''}" style="width:${pct}%;"></div></div>
-        </div>`;
-      }).join("");
-    }
-
-    requestAnimationFrame(drawPotFrame);
-
+    /* JS 區塊 6】拖曳操作互動（支援滑鼠與觸控） */
     let activeDrag = null, ghostEl = null;
     function bindDrag(el) {
       el.addEventListener("pointerdown", e => {
@@ -1103,6 +1135,7 @@
       }
     }
 
+    /*JS 區塊 7 訂單產生、關卡流程控制與勝負判斷 */
     function generateBowl() {
       const cfg = currentStage();
       const broth = BROTH_KEYS[Math.floor(Math.random() * BROTH_KEYS.length)];
@@ -1125,7 +1158,7 @@
       state.potList = [];
       state.pourAnim = null;
       document.getElementById("burnerRing").classList.remove("fire-on");
-      showMsg("已倒掉重煮（不會扣愛心喔）");
+      showMsg("已倒掉重煮");
     }
 
     function startStage(stageIdx) {
@@ -1178,10 +1211,10 @@
       const isLast = state.stageIdx === STAGES.length - 1;
 
       if (isLast) {
-        document.getElementById("modalTitle").innerText = "🎉 恭喜全部通關！";
+        document.getElementById("modalTitle").innerText = "🎉恭喜全部通關！";
         document.getElementById("modalBody").innerHTML =
           `<p style="color:#5C4E40; font-size:0.95rem; line-height:1.8;">` +
-          `你已成功完成全部三關挑戰，成為 JY 鍋燒麵店王牌主廚！<br>` +
+          `已成功完成全部挑戰，成為 JY 鍋燒麵店王牌主廚！<br>` +
           `累積總營業額：<b style="color:#6F8271; font-size:1.55rem;">$${state.totalScore}</b></p>`;
         document.getElementById("modalActions").innerHTML =
           `<button class="btn-action" onclick="startStage(0)">從第一關重新挑戰</button>`;
@@ -1216,12 +1249,12 @@
 
     function spawnOrder() {
       const cfg = currentStage();
-      const emoji = CUST_EMOJIS[Math.floor(Math.random() * CUST_EMOJIS.length)];
+      const cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
       const bowlCount = Math.random() < cfg.multiBowlChance ? 2 : 1;
       const bowls = [];
       for (let i = 0; i < bowlCount; i++) bowls.push(generateBowl());
       const order = {
-        id: state.nextId++, emoji, bowls, currentBowlIdx: 0,
+        id: state.nextId++, custName: cust.name, custImg: cust.img, bowls, currentBowlIdx: 0,
         createdAt: Date.now(), maxWaitSec: cfg.waitSec, remainingSec: cfg.waitSec
       };
       state.orders.push(order);
@@ -1249,7 +1282,7 @@
         slot.innerHTML = `
           <div class="speech-bubble">
             <div class="bubble-top">
-              <span>NO.${o.id}</span>
+              <span>NO.${o.id} · ${o.custName}</span>
               ${o.bowls.length > 1 ? `<span class="bowl-pill">第 ${o.currentBowlIdx + 1}/${o.bowls.length} 碗</span>` : ""}
               <span class="wait-sec">${Math.ceil(o.remainingSec)}s</span>
               <span class="bubble-price">$${cur.price}</span>
@@ -1260,7 +1293,9 @@
             </div>
             <div class="patience-bar"><div class="patience-fill" style="width:${Math.max(0, pct)}%;background:${barColor};"></div></div>
           </div>
-          <div class="customer-avatar">${o.emoji}</div>
+          <div class="customer-avatar-box">
+            <img src="${o.custImg}" alt="${o.custName}">
+          </div>
         `;
         area.appendChild(slot);
       });
@@ -1282,7 +1317,7 @@
 
       if (state.potBroth !== curBowl.broth || !isBowlMatch(curBowl.items, counts)) {
         state.combo = 0;
-        showMsg("煮錯了！湯底、麵食或配料不符，請按「倒掉重煮」重新來過");
+        showMsg("煮錯了！湯底、麵食或配料不符，請倒掉重新來過");
         updateHUD();
         return;
       }
@@ -1326,6 +1361,8 @@
     }
 
     function showMsg(t) { document.getElementById("feedbackMsg").innerText = t; }
+
+    // 初始化渲染備菜區
     renderPrepZones();
   </script>
 </body>
