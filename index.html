@@ -74,7 +74,7 @@
       flex-wrap: wrap;
     }
     .hud span { color: #3D332B; font-weight: 800; }
-    .lives-box { font-size: 1rem; letter-spacing: 2px; }
+    .cash-val { color: #5C7A5E !important; font-size: 0.92rem; }
     .mode-pill {
       background: #EFE4D6;
       color: #6B5847;
@@ -117,7 +117,6 @@
       border-bottom: 12px solid #DFC6AA;
       transition: background 0.6s ease;
     }
-    /* 四種天氣的店外天空底色 */
     .customer-window.weather-sunny {
       background: linear-gradient(180deg, #D9EEFA 0%, #F7EFE0 72%, #EFE2CE 100%);
     }
@@ -131,7 +130,6 @@
       background: linear-gradient(180deg, #6E7B8B 0%, #99A5B2 68%, #B5ADA5 100%);
     }
 
-    /* 天氣畫布層（置於顧客後方，不擋點擊） */
     #weatherCanvas {
       position: absolute;
       inset: 0;
@@ -139,6 +137,18 @@
       height: 100%;
       pointer-events: none;
       z-index: 0;
+    }
+
+    .empty-shop-tip {
+      color: #6B5E51;
+      background: rgba(255, 253, 249, 0.78);
+      border: 1px dashed #C8B49E;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 72px;
+      backdrop-filter: blur(4px);
     }
 
     .customer-slot {
@@ -229,7 +239,6 @@
     .patience-bar { height: 5px; background: #EFE7DD; border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .patience-fill { height: 100%; border-radius: 999px; transition: width 0.2s linear; }
 
-    /* 顧客 Emoji 頭像 */
     .customer-avatar {
       font-size: 4rem;
       line-height: 1;
@@ -252,7 +261,6 @@
       .customer-slot { min-width: 45%; }
     }
 
-    /* 爐具與鍋子 */
     .stove-card {
       background: #FFFFFF;
       border-radius: 24px;
@@ -298,7 +306,6 @@
     }
     #potCanvas.drag-over { transform: scale(1.04); }
 
-    /* 熟度進度面板 */
     .doneness-panel {
       flex: 1;
       min-width: 146px;
@@ -336,7 +343,6 @@
     .d-fill { height: 100%; border-radius: 999px; background: #D4A373; transition: width 0.1s linear; }
     .d-fill.done { background: #7D9680; }
 
-    /* 右側備菜區（高湯 / 麵食 / 食材） */
     .prep-station {
       background: #F4EDE4;
       border-radius: 24px;
@@ -370,7 +376,6 @@
       .grid-4 { grid-template-columns: repeat(3, 1fr); }
     }
 
-    /* 滿版寫實食材格子 */
     .drag-item {
       position: relative;
       background: #EFE7DC;
@@ -391,11 +396,23 @@
       object-fit: cover;
       pointer-events: none;
     }
+    .drag-item .cost-badge {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      background: rgba(74, 63, 53, 0.8);
+      color: #FFFDF9;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      pointer-events: none;
+    }
     .drag-item .name {
       position: absolute;
       bottom: 4px;
       right: 5px;
-      background: rgba(255, 253, 249, 0.86);
+      background: rgba(255, 253, 249, 0.88);
       backdrop-filter: blur(4px);
       padding: 1px 7px;
       border-radius: 999px;
@@ -477,7 +494,7 @@
       margin: 12px 0;
       text-align: left;
       font-size: 0.86rem;
-      line-height: 1.8;
+      line-height: 1.85;
       color: #5C4E40;
     }
     .stage-list b { color: #3D332B; }
@@ -496,10 +513,9 @@
       </div>
       <div class="header-right">
         <div class="hud">
-          <div class="mode-pill" id="stageBadge">第一關 · 簡單</div>
-          <div class="lives-box" id="livesDisplay">❤️❤️❤️</div>
-          <div>ORDER <span id="orderProgress">0/8</span></div>
-          <div>SALES $<span id="score">0</span></div>
+          <div class="mode-pill" id="trafficBadge">客流：普通</div>
+          <div>資金 <span class="cash-val" id="moneyDisplay">$300</span></div>
+          <div>已完成 <span id="orderDone">0</span> 單</div>
         </div>
         <div class="weather-widget" id="weatherWidget" title="點擊可切換測試天氣" onclick="cycleWeatherMode()">
           <span class="weather-icon" id="weatherIcon">☁️</span>
@@ -511,7 +527,7 @@
       </div>
     </div>
 
-    <!-- HTML 區塊 2 客區（店面外動態天氣背景＋動態生成顧客與訂單） -->
+    <!-- HTML 區塊 2 客區（店面外動態天氣背景＋隨機進店顧客） -->
     <div class="customer-window weather-sunny" id="customerWindow">
       <canvas id="weatherCanvas"></canvas>
       <div id="orderArea" style="display:flex; align-items:flex-end; justify-content:space-around; width:100%; gap:14px; position:relative; z-index:1;"></div>
@@ -519,7 +535,6 @@
 
     <!-- HTML 區塊 3 廚房工作台 -->
     <div class="kitchen-bench">
-      <!-- 左側：煮鍋與熟度條 -->
       <div class="stove-card">
         <div class="pot-and-meter">
           <div class="burner" id="burnerRing">
@@ -532,28 +547,30 @@
         </div>
       </div>
 
-      <!-- 右側：備菜區（高湯 / 麵食 / 食材）與按鈕 -->
       <div class="prep-station">
-        <div class="tray-label">01 · 高湯區（拖曳進鍋倒湯）</div>
+        <div class="tray-label">01 · 高湯區（拖曳進鍋倒湯，會扣成本）</div>
         <div class="grid-3">
           <div class="drag-item" data-type="broth" data-id="original" data-label="原味湯">
             <canvas class="prep-icon" width="220" height="140" data-draw="original"></canvas>
+            <span class="cost-badge">-$10</span>
             <span class="name">原味高湯</span>
           </div>
           <div class="drag-item" data-type="broth" data-id="shacha" data-label="沙茶湯">
             <canvas class="prep-icon" width="220" height="140" data-draw="shacha"></canvas>
+            <span class="cost-badge">-$15</span>
             <span class="name">沙茶高湯</span>
           </div>
           <div class="drag-item" data-type="broth" data-id="kimchi" data-label="泡菜湯">
             <canvas class="prep-icon" width="220" height="140" data-draw="kimchi"></canvas>
+            <span class="cost-badge">-$18</span>
             <span class="name">泡菜高湯</span>
           </div>
         </div>
 
-        <div class="tray-label" id="noodleLabel">02 · 麵食區</div>
+        <div class="tray-label" id="noodleLabel">02 · 麵食區（共 4 種）</div>
         <div class="grid-4" id="noodleGrid"></div>
 
-        <div class="tray-label" id="ingredientLabel">03 · 食材區</div>
+        <div class="tray-label" id="ingredientLabel">03 · 食材區（共 11 種）</div>
         <div class="grid-4" id="ingredientGrid"></div>
 
         <div class="actions">
@@ -564,72 +581,64 @@
     </div>
 
     <!-- HTML 區塊 4 底部提示訊息列 -->
-    <div class="msg-bar" id="feedbackMsg">準備好開始營業了嗎？完成三關挑戰即可通關！</div>
+    <div class="msg-bar" id="feedbackMsg">準備好開店營業了嗎？起始資金 $300，賺取更多利潤吧！</div>
   </div>
 
-  <!-- HTML 區塊 5 開場／過關／失敗彈窗 -->
+  <!-- HTML 區塊 5 開場／歇業結算彈窗 -->
   <div class="overlay" id="overlay">
     <div class="modal">
       <h2 id="modalTitle">JY 鍋燒麵店</h2>
       <div id="modalBody">
-        <p style="color:#6B5E51; font-size:0.9rem; margin:0 0 8px;">三關闖關制，每關完成目標訂單才能前進下一關：</p>
+        <p style="color:#6B5E51; font-size:0.9rem; margin:0 0 8px;">自由經營模式 · 起始資金 <b>$300</b></p>
         <div class="stage-list">
-          <div><b>第一關（簡單）：</b>8 張訂單｜每張 50 秒（2 麵＋5 配料）</div>
-          <div><b>第二關（普通）：</b>12 張訂單｜每張 55 秒（3 麵＋8 配料）</div>
-          <div><b>第三關（困難）：</b>15 張訂單｜每張 60 秒（4 麵＋11 配料）</div>
+          <div><b>成本與營收：</b>倒湯、下麵與加配料皆須花費成本；上菜後顧客付款賺取利潤</div>
+          <div><b>天氣決定客流：</b>☀️ 晴天人潮多｜☁️ 陰天普通｜🌧️ 下雨較少｜⛈️ 雷雨稀少</div>
+          <div><b>全部食材開放：</b>4 種麵食＋11 種配料隨時自由取用</div>
         </div>
-        <p style="color:#8E7B68; font-size:0.82rem; margin:0;">每關 3 顆愛心 ❤️❤️❤️｜客人超時扣心，倒掉重煮不扣心</p>
+        <p style="color:#8E7B68; font-size:0.82rem; margin:0;">提示：點擊右上角天氣小視窗可手動切換天氣預覽！</p>
       </div>
       <div id="modalActions">
-        <button class="btn-action" onclick="startStage(0)">開始第一關</button>
+        <button class="btn-action" onclick="startGame()">開店營業（起始 $300）</button>
       </div>
     </div>
   </div>
 
   <script>
-    /* JS 區塊 1 遊戲常數設定（食材、關卡目標、高湯、顧客） */
+    /* JS 區塊 1 遊戲常數設定（食材成本與售價、高湯、顧客、天氣客流） */
+    const STARTING_MONEY = 300;
     const NOODLE_KEYS = ["noodle", "udon", "vermicelli", "instant"];
+    const TOPPING_KEYS = ["veg", "egg", "pork", "clam", "meatball", "beef", "shrimp", "fishcake", "tofu", "corn", "crabstick"];
 
     const ITEM_META = {
-      noodle:     { name: "意麵",   cookMs: 4000, price: 0,  isNoodle: true },
-      udon:       { name: "烏龍麵", cookMs: 4200, price: 10, isNoodle: true },
-      vermicelli: { name: "冬粉",   cookMs: 3200, price: 5,  isNoodle: true },
-      instant:    { name: "泡麵",   cookMs: 3500, price: 5,  isNoodle: true },
-      veg:        { name: "青菜",   cookMs: 3000, price: 15 },
-      egg:        { name: "雞蛋",   cookMs: 3500, price: 15 },
-      pork:       { name: "豬肉片", cookMs: 4500, price: 20 },
-      clam:       { name: "蛤蜊",   cookMs: 3800, price: 20 },
-      meatball:   { name: "貢丸",   cookMs: 3600, price: 15 },
-      beef:       { name: "牛肉片", cookMs: 4500, price: 25 },
-      shrimp:     { name: "鮮蝦",   cookMs: 4000, price: 25 },
-      fishcake:   { name: "魚板",   cookMs: 3200, price: 15 },
-      tofu:       { name: "豆腐",   cookMs: 3400, price: 15 },
-      corn:       { name: "玉米筍", cookMs: 3500, price: 15 },
-      crabstick:  { name: "蟹肉棒", cookMs: 3200, price: 20 }
+      noodle:     { name: "意麵",   cookMs: 4000, cost: 12, price: 0,  isNoodle: true },
+      udon:       { name: "烏龍麵", cookMs: 4200, cost: 18, price: 15, isNoodle: true },
+      vermicelli: { name: "冬粉",   cookMs: 3200, cost: 14, price: 10, isNoodle: true },
+      instant:    { name: "泡麵",   cookMs: 3500, cost: 14, price: 10, isNoodle: true },
+      veg:        { name: "青菜",   cookMs: 3000, cost: 8,  price: 20 },
+      egg:        { name: "雞蛋",   cookMs: 3500, cost: 10, price: 22 },
+      pork:       { name: "豬肉片", cookMs: 4500, cost: 16, price: 32 },
+      clam:       { name: "蛤蜊",   cookMs: 3800, cost: 16, price: 32 },
+      meatball:   { name: "貢丸",   cookMs: 3600, cost: 10, price: 22 },
+      beef:       { name: "牛肉片", cookMs: 4500, cost: 22, price: 42 },
+      shrimp:     { name: "鮮蝦",   cookMs: 4000, cost: 22, price: 42 },
+      fishcake:   { name: "魚板",   cookMs: 3200, cost: 9,  price: 20 },
+      tofu:       { name: "豆腐",   cookMs: 3400, cost: 8,  price: 20 },
+      corn:       { name: "玉米筍", cookMs: 3500, cost: 9,  price: 20 },
+      crabstick:  { name: "蟹肉棒", cookMs: 3200, cost: 12, price: 28 }
     };
 
-    const STAGES = [
-      {
-        label: "第一關 · 簡單", targetOrders: 8, waitSec: 50, multiBowlChance: 0.25,
-        noodles: ["noodle", "udon"],
-        toppings: ["veg", "egg", "pork", "clam", "meatball"]
-      },
-      {
-        label: "第二關 · 普通", targetOrders: 12, waitSec: 55, multiBowlChance: 0.4,
-        noodles: ["noodle", "udon", "vermicelli"],
-        toppings: ["veg", "egg", "pork", "clam", "meatball", "beef", "shrimp", "fishcake"]
-      },
-      {
-        label: "第三關 · 困難", targetOrders: 15, waitSec: 60, multiBowlChance: 0.55,
-        noodles: ["noodle", "udon", "vermicelli", "instant"],
-        toppings: ["veg", "egg", "pork", "clam", "meatball", "beef", "shrimp", "fishcake", "tofu", "corn", "crabstick"]
-      }
-    ];
-
     const BROTH_INFO = {
-      original: { name: "原味", color: "#C69546", c1: "#F7DFA2", c2: "#D4A14E", c3: "#8E5E1B", label: "#D4A359" },
-      shacha:   { name: "沙茶", color: "#8C6849", c1: "#B07A4B", c2: "#6F4322", c3: "#341B08", label: "#7D5436" },
-      kimchi:   { name: "泡菜", color: "#C66452", c1: "#EF7657", c2: "#BC3B23", c3: "#68190B", label: "#C64B38" }
+      original: { name: "原味", cost: 10, color: "#C69546", c1: "#F7DFA2", c2: "#D4A14E", c3: "#8E5E1B", label: "#D4A359" },
+      shacha:   { name: "沙茶", cost: 15, color: "#8C6849", c1: "#B07A4B", c2: "#6F4322", c3: "#341B08", label: "#7D5436" },
+      kimchi:   { name: "泡菜", cost: 18, color: "#C66452", c1: "#EF7657", c2: "#BC3B23", c3: "#68190B", label: "#C64B38" }
+    };
+
+    // 天氣決定客流量：來客間隔(毫秒)、同時最多幾位客人
+    const TRAFFIC_CONFIG = {
+      sunny:  { label: "客流：旺盛", minMs: 2500, maxMs: 4500, maxCustomers: 3, waitSec: 55 },
+      cloudy: { label: "客流：普通", minMs: 4000, maxMs: 6500, maxCustomers: 3, waitSec: 55 },
+      rainy:  { label: "客流：較少", minMs: 6000, maxMs: 9500, maxCustomers: 2, waitSec: 60 },
+      storm:  { label: "客流：稀少", minMs: 8500, maxMs: 13000, maxCustomers: 2, waitSec: 65 }
     };
 
     const CUSTOMERS = [
@@ -643,9 +652,9 @@
 
     const BROTH_KEYS = ["original", "shacha", "kimchi"];
 
-    /* JS 區塊 1.5 天氣系統與店外動態場景（Open-Meteo 即時天氣 + 手動切換測試） */
+    /* JS 區塊 1.5 天氣系統與店外動態場景 */
     const WEATHER_MODES = ["auto", "sunny", "cloudy", "rainy", "storm"];
-    let weatherModeIdx = 0; // 0 = auto
+    let weatherModeIdx = 0;
     let weatherState = { kind: "sunny", temp: "--", desc: "晴朗", icon: "☀️", realData: null };
 
     function mapWmoCode(code) {
@@ -664,6 +673,7 @@
       document.getElementById("weatherIcon").innerText = icon;
       document.getElementById("weatherTemp").innerText = temp === "--" ? "--°C" : `${temp}°C`;
       document.getElementById("weatherDesc").innerText = desc;
+      document.getElementById("trafficBadge").innerText = TRAFFIC_CONFIG[kind].label;
 
       const win = document.getElementById("customerWindow");
       win.classList.remove("weather-sunny", "weather-cloudy", "weather-rainy", "weather-storm");
@@ -689,6 +699,7 @@
       } else if (mode === "storm") {
         applyWeatherUI("storm", weatherState.realData?.temp ?? 18, "雷雨(預覽)", "⛈️");
       }
+      if (state.running) scheduleNextCustomer(true);
     }
 
     async function fetchRealWeather(lat, lon, cityLabel) {
@@ -709,17 +720,15 @@
     }
 
     function initWeather() {
-      // 先用預設桃園座標快速顯示，再嘗試定位使用者目前位置
       fetchRealWeather(24.9936, 121.3010, "桃園");
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           pos => fetchRealWeather(pos.coords.latitude, pos.coords.longitude, "目前位置"),
-          () => {} // 拒絕定位時維持預設桃園天氣
+          () => {}
         );
       }
     }
 
-    // 店外天氣動態 Canvas（太陽 / 雲朵 / 雨滴 / 閃電）
     const wCanvas = document.getElementById("weatherCanvas");
     const wCtx = wCanvas.getContext("2d");
     const clouds = Array.from({ length: 5 }, (_, i) => ({
@@ -757,7 +766,6 @@
       wCtx.clearRect(0, 0, w, h);
       const kind = weatherState.kind;
 
-      // 太陽
       if (kind === "sunny") {
         const pulse = Math.sin(ts * 0.002) * 6;
         const gx = w - 90, gy = 48;
@@ -767,12 +775,10 @@
         glow.addColorStop(1, "rgba(255, 214, 110, 0)");
         wCtx.fillStyle = glow;
         wCtx.beginPath(); wCtx.arc(gx, gy, 62 + pulse, 0, Math.PI * 2); wCtx.fill();
-
         wCtx.fillStyle = "#FFD66B";
         wCtx.beginPath(); wCtx.arc(gx, gy, 24, 0, Math.PI * 2); wCtx.fill();
       }
 
-      // 雲朵（陰天 / 下雨 / 雷雨）
       if (kind === "cloudy" || kind === "rainy" || kind === "storm") {
         const cColor = kind === "storm"
           ? "rgba(88, 98, 110, 0.72)"
@@ -786,7 +792,6 @@
         });
       }
 
-      // 雨絲（下雨 / 雷雨）
       if (kind === "rainy" || kind === "storm") {
         wCtx.strokeStyle = kind === "storm" ? "rgba(215, 232, 248, 0.58)" : "rgba(235, 245, 255, 0.65)";
         wCtx.lineWidth = 1.6;
@@ -800,7 +805,6 @@
         wCtx.stroke();
       }
 
-      // 雷雨閃電
       if (kind === "storm") {
         if (Math.random() < 0.008) flashAlpha = 0.55;
         if (flashAlpha > 0.01) {
@@ -817,12 +821,10 @@
 
     /* JS 區塊 2 遊戲狀態與共用工具函式 */
     let state = {
-      stageIdx: 0, lives: 3, stageOrdersDone: 0, totalScore: 0, combo: 0,
+      money: STARTING_MONEY, ordersDone: 0, totalRevenue: 0, totalCost: 0,
       orders: [], selectedOrderId: null, potBroth: null, potList: [],
-      pourAnim: null, nextId: 1, tickTimer: null, running: false
+      pourAnim: null, nextId: 1, tickTimer: null, nextSpawnAt: 0, running: false
     };
-
-    function currentStage() { return STAGES[state.stageIdx]; }
 
     function lerpColor(rgb1, rgb2, p) {
       const t = Math.max(0, Math.min(1, p));
@@ -835,6 +837,12 @@
       const counts = {};
       state.potList.forEach(e => counts[e.id] = (counts[e.id] || 0) + 1);
       return counts;
+    }
+
+    function scheduleNextCustomer(shorter) {
+      const tc = TRAFFIC_CONFIG[weatherState.kind];
+      const base = tc.minMs + Math.random() * (tc.maxMs - tc.minMs);
+      state.nextSpawnAt = Date.now() + (shorter ? base * 0.5 : base);
     }
 
     /* JS 區塊 3 右側備菜區：滿版寫實高湯與食材 Canvas 繪圖 */
@@ -1036,24 +1044,23 @@
       const c = document.createElement("canvas");
       c.className = "prep-icon"; c.width = 176; c.height = 132;
       drawFullTile(c.getContext("2d"), id);
+      const costBadge = document.createElement("span");
+      costBadge.className = "cost-badge"; costBadge.innerText = `-$${ITEM_META[id].cost}`;
       const span = document.createElement("span");
       span.className = "name"; span.innerText = ITEM_META[id].name;
-      div.appendChild(c); div.appendChild(span);
+      div.appendChild(c); div.appendChild(costBadge); div.appendChild(span);
       bindDrag(div);
       return div;
     }
 
     function renderPrepZones() {
-      const cfg = currentStage();
-      document.getElementById("noodleLabel").innerText = `02 · 麵食區（共 ${cfg.noodles.length} 種）`;
       const nGrid = document.getElementById("noodleGrid");
       nGrid.innerHTML = "";
-      cfg.noodles.forEach(id => nGrid.appendChild(buildItemTile(id)));
+      NOODLE_KEYS.forEach(id => nGrid.appendChild(buildItemTile(id)));
 
-      document.getElementById("ingredientLabel").innerText = `03 · 食材區（共 ${cfg.toppings.length} 種）`;
       const iGrid = document.getElementById("ingredientGrid");
       iGrid.innerHTML = "";
-      cfg.toppings.forEach(id => iGrid.appendChild(buildItemTile(id)));
+      TOPPING_KEYS.forEach(id => iGrid.appendChild(buildItemTile(id)));
     }
 
     /* JS 區塊 4 左側煮鍋動畫、倒湯水壺與熟度進度更新 */
@@ -1187,7 +1194,7 @@
 
     requestAnimationFrame(drawPotFrame);
 
-    /* JS 區塊 5 鍋內麵條與配料繪製（隨熟度變色） */
+    /* JS 區塊 5 鍋內麵條與配料繪製 */
     function drawNoodleInPot(ctx, id, p, t) {
       ctx.save(); ctx.lineCap = "round";
       let cEdge, cMain, wEdge, wMain, count, wave;
@@ -1303,7 +1310,7 @@
       ctx.restore();
     }
 
-    /* JS 區塊 6 拖曳操作互動（支援滑鼠與觸控） */
+    /* JS 區塊 6 拖曳操作互動與成本扣款 */
     let activeDrag = null, ghostEl = null;
     function bindDrag(el) {
       el.addEventListener("pointerdown", e => {
@@ -1340,27 +1347,42 @@
 
     function dropIntoPot(item) {
       if (item.type === "broth") {
+        const b = BROTH_INFO[item.id];
+        if (state.money < b.cost) {
+          showMsg(`資金不足！${b.name}高湯需要 $${b.cost}（目前 $${state.money}）`);
+          return;
+        }
+        state.money -= b.cost;
+        state.totalCost += b.cost;
         state.potBroth = item.id;
         state.pourAnim = { brothId: item.id, startAt: Date.now(), duration: 950 };
         document.getElementById("burnerRing").classList.add("fire-on");
-        showMsg(`正在倒入${BROTH_INFO[item.id].name}高湯…`);
+        showMsg(`倒入${b.name}高湯（花費成本 -$${b.cost}）`);
+        updateHUD();
       } else {
         if (!state.potBroth) { showMsg("請先拖曳高湯區倒入湯底喔"); return; }
         const counts = getPotCounts();
         if ((counts[item.id] || 0) >= 3) { showMsg(`${ITEM_META[item.id].name}最多放 3 份喔`); return; }
+        const meta = ITEM_META[item.id];
+        if (state.money < meta.cost) {
+          showMsg(`資金不足！${meta.name}需要 $${meta.cost}（目前 $${state.money}）`);
+          return;
+        }
+        state.money -= meta.cost;
+        state.totalCost += meta.cost;
         state.potList.push({ id: item.id, addedAt: Date.now() });
-        showMsg(`放入${ITEM_META[item.id].name}，觀察熟度到達 100%`);
+        showMsg(`放入${meta.name}（花費成本 -$${meta.cost}），等待熟度到達 100%`);
+        updateHUD();
       }
     }
 
-    /* JS 區塊 7 訂單產生、關卡流程控制與勝負判斷 */
+    /* JS 區塊 7 自由經營流程：隨機來客、結算付款與破產判斷 */
     function generateBowl() {
-      const cfg = currentStage();
       const broth = BROTH_KEYS[Math.floor(Math.random() * BROTH_KEYS.length)];
-      const noodleId = cfg.noodles[Math.floor(Math.random() * cfg.noodles.length)];
+      const noodleId = NOODLE_KEYS[Math.floor(Math.random() * NOODLE_KEYS.length)];
       const items = { [noodleId]: 1 };
       let price = 65 + ITEM_META[noodleId].price;
-      const shuffled = [...cfg.toppings].sort(() => Math.random() - 0.5);
+      const shuffled = [...TOPPING_KEYS].sort(() => Math.random() - 0.5);
       const pickCount = 2 + Math.floor(Math.random() * 2);
       for (let i = 0; i < pickCount; i++) {
         const key = shuffled[i];
@@ -1376,15 +1398,33 @@
       state.potList = [];
       state.pourAnim = null;
       document.getElementById("burnerRing").classList.remove("fire-on");
-      showMsg("已倒掉重煮");
+      showMsg("已倒掉重煮（已投入的食材成本不退還喔）");
+      checkBankruptcy();
     }
 
-    function startStage(stageIdx) {
-      if (stageIdx === 0) state.totalScore = 0;
-      state.stageIdx = stageIdx;
-      state.lives = 3;
-      state.stageOrdersDone = 0;
-      state.combo = 0;
+    function checkBankruptcy() {
+      // 最便宜的鍋燒組合：原味高湯 $10 + 意麵 $12 = $22
+      if (state.running && !state.potBroth && state.money < 22) {
+        state.running = false;
+        clearInterval(state.tickTimer);
+        document.getElementById("modalTitle").innerText = "💸 資金見底，歇業結算";
+        document.getElementById("modalBody").innerHTML =
+          `<p style="color:#5C4E40; font-size:0.95rem; line-height:1.9;">` +
+          `剩餘資金：<b>$${state.money}</b>（不足以採購基本湯底與麵食）<br>` +
+          `累計完成訂單：<b>${state.ordersDone}</b> 單<br>` +
+          `總營業額：<b style="color:#6F8271;">$${state.totalRevenue}</b><br>` +
+          `總食材成本：<b style="color:#B86B43;">$${state.totalCost}</b></p>`;
+        document.getElementById("modalActions").innerHTML =
+          `<button class="btn-action" onclick="startGame()">重新開店（起始 $300）</button>`;
+        document.getElementById("overlay").classList.remove("hidden");
+      }
+    }
+
+    function startGame() {
+      state.money = STARTING_MONEY;
+      state.ordersDone = 0;
+      state.totalRevenue = 0;
+      state.totalCost = 0;
       state.orders = [];
       state.selectedOrderId = null;
       state.running = true;
@@ -1392,10 +1432,11 @@
       clearPot();
       document.getElementById("overlay").classList.add("hidden");
 
-      const cfg = currentStage();
-      showMsg(`【${cfg.label}】開始！完成 ${cfg.targetOrders} 張訂單過關（每張 ${cfg.waitSec} 秒）`);
-
-      spawnOrder(); spawnOrder(); updateHUD();
+      showMsg("開門營業囉！正在等待第一位客人進店…");
+      // 一開店先讓 1 位客人進來，後續依天氣隨機出現
+      spawnOrder();
+      scheduleNextCustomer(false);
+      updateHUD();
       resizeWeatherCanvas();
       clearInterval(state.tickTimer);
 
@@ -1408,82 +1449,46 @@
 
         const expired = state.orders.filter(o => o.remainingSec <= 0);
         if (expired.length > 0) {
-          state.combo = 0;
-          state.lives = Math.max(0, state.lives - expired.length);
           state.orders = state.orders.filter(o => o.remainingSec > 0);
           if (!state.orders.find(o => o.id === state.selectedOrderId)) {
             state.selectedOrderId = state.orders[0]?.id || null;
           }
-          updateHUD();
-          if (state.lives <= 0) { showStageFail(); return; }
-          else showMsg(`客人等太久離開了！扣除 ${expired.length} 顆愛心（剩餘 ${state.lives} 顆）`);
+          showMsg(`有 ${expired.length} 位客人等太久離開了！`);
         }
-        while (state.orders.length < 3) spawnOrder();
+
+        // 根據天氣決定客流量上限與隨機進店時機
+        const tc = TRAFFIC_CONFIG[weatherState.kind];
+        if (state.orders.length < tc.maxCustomers && now >= state.nextSpawnAt) {
+          spawnOrder();
+          scheduleNextCustomer(false);
+        }
         renderOrders();
       }, 200);
     }
 
-    function showStageClear() {
-      state.running = false;
-      clearInterval(state.tickTimer);
-      const cfg = currentStage();
-      const isLast = state.stageIdx === STAGES.length - 1;
-
-      if (isLast) {
-        document.getElementById("modalTitle").innerText = "🎉恭喜全部通關！";
-        document.getElementById("modalBody").innerHTML =
-          `<p style="color:#5C4E40; font-size:0.95rem; line-height:1.8;">` +
-          `已成功完成全部挑戰，成為 JY 鍋燒麵店王牌主廚！<br>` +
-          `累積總營業額：<b style="color:#6F8271; font-size:1.55rem;">$${state.totalScore}</b></p>`;
-        document.getElementById("modalActions").innerHTML =
-          `<button class="btn-action" onclick="startStage(0)">從第一關重新挑戰</button>`;
-      } else {
-        const next = STAGES[state.stageIdx + 1];
-        document.getElementById("modalTitle").innerText = `✨ ${cfg.label} 過關！`;
-        document.getElementById("modalBody").innerHTML =
-          `<p style="color:#5C4E40; font-size:0.95rem; line-height:1.8;">` +
-          `已完成 <b>${cfg.targetOrders}/${cfg.targetOrders}</b> 張訂單！<br>` +
-          `目前累積營業額：<b style="color:#6F8271; font-size:1.4rem;">$${state.totalScore}</b><br><br>` +
-          `下一關：<b>${next.label}</b><br>（需完成 ${next.targetOrders} 張訂單｜每張 ${next.waitSec} 秒）</p>`;
-        document.getElementById("modalActions").innerHTML =
-          `<button class="btn-action" onclick="startStage(${state.stageIdx + 1})">前進下一關</button>`;
-      }
-      document.getElementById("overlay").classList.remove("hidden");
-    }
-
-    function showStageFail() {
-      state.running = false;
-      clearInterval(state.tickTimer);
-      const cfg = currentStage();
-      document.getElementById("modalTitle").innerText = "💔 愛心扣光了";
-      document.getElementById("modalBody").innerHTML =
-        `<p style="color:#5C4E40; font-size:0.95rem; line-height:1.8;">` +
-        `【${cfg.label}】挑戰失敗<br>` +
-        `本關完成進度：<b>${state.stageOrdersDone}/${cfg.targetOrders}</b> 張訂單<br>` +
-        `累積營業額：<b style="color:#6F8271;">$${state.totalScore}</b></p>`;
-      document.getElementById("modalActions").innerHTML =
-        `<button class="btn-action" onclick="startStage(${state.stageIdx})">重試本關</button>`;
-      document.getElementById("overlay").classList.remove("hidden");
-    }
-
     function spawnOrder() {
-      const cfg = currentStage();
+      const tc = TRAFFIC_CONFIG[weatherState.kind];
       const cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
-      const bowlCount = Math.random() < cfg.multiBowlChance ? 2 : 1;
+      const bowlCount = Math.random() < 0.3 ? 2 : 1;
       const bowls = [];
       for (let i = 0; i < bowlCount; i++) bowls.push(generateBowl());
       const order = {
         id: state.nextId++, custName: cust.name, custEmoji: cust.emoji, bowls, currentBowlIdx: 0,
-        createdAt: Date.now(), maxWaitSec: cfg.waitSec, remainingSec: cfg.waitSec
+        createdAt: Date.now(), maxWaitSec: tc.waitSec, remainingSec: tc.waitSec
       };
       state.orders.push(order);
       if (!state.selectedOrderId) state.selectedOrderId = order.id;
+      showMsg(`新客人「${cust.name}」進店了！`);
       renderOrders();
     }
 
     function renderOrders() {
       const area = document.getElementById("orderArea");
       area.innerHTML = "";
+      if (state.orders.length === 0) {
+        area.innerHTML = `<div class="empty-shop-tip">目前店內沒有客人，等待下一位客人進門…（${TRAFFIC_CONFIG[weatherState.kind].label}）</div>`;
+        return;
+      }
       state.orders.forEach(o => {
         const slot = document.createElement("div");
         slot.className = "customer-slot" + (o.id === state.selectedOrderId ? " selected" : "");
@@ -1527,24 +1532,21 @@
     function serveOrder() {
       if (!state.running) return;
       const order = state.orders.find(o => o.id === state.selectedOrderId);
-      if (!order) { showMsg("請先點選一位客人的訂單"); return; }
+      if (!order) { showMsg("目前沒有選取的訂單喔"); return; }
       const curBowl = order.bowls[order.currentBowlIdx];
       const now = Date.now();
       const counts = getPotCounts();
 
       if (state.potBroth !== curBowl.broth || !isBowlMatch(curBowl.items, counts)) {
-        state.combo = 0;
         showMsg("煮錯了！湯底、麵食或配料不符，請倒掉重新來過");
-        updateHUD();
         return;
       }
 
       const rawItem = state.potList.find(e => getCookProgress(e, now) < 1);
       if (rawItem) { showMsg(`${ITEM_META[rawItem.id].name}還沒 100% 全熟喔，再滾一下！`); return; }
 
-      state.combo++;
-      const bonus = Math.min(state.combo * 10, 50);
-      state.totalScore += curBowl.price + bonus;
+      state.money += curBowl.price;
+      state.totalRevenue += curBowl.price;
       state.potBroth = null;
       state.potList = [];
       state.pourAnim = null;
@@ -1554,27 +1556,19 @@
         order.currentBowlIdx++;
         order.createdAt = Date.now();
         order.remainingSec = order.maxWaitSec;
-        showMsg(`完成 1 碗 +$${curBowl.price}（這位客人還有 ${order.bowls.length - order.currentBowlIdx} 碗）`);
+        showMsg(`顧客付款 +$${curBowl.price}！（這位客人還有 ${order.bowls.length - order.currentBowlIdx} 碗）`);
       } else {
-        state.stageOrdersDone++;
-        showMsg(`整單完成 +$${curBowl.price}（本關進度 ${state.stageOrdersDone}/${currentStage().targetOrders}）`);
+        state.ordersDone++;
+        showMsg(`整單完成！顧客付款 +$${curBowl.price}（目前資金 $${state.money}）`);
         state.orders = state.orders.filter(o => o.id !== order.id);
         state.selectedOrderId = state.orders[0]?.id || null;
-
-        if (state.stageOrdersDone >= currentStage().targetOrders) {
-          updateHUD(); showStageClear(); return;
-        }
-        spawnOrder();
       }
       updateHUD(); renderOrders();
     }
 
     function updateHUD() {
-      const cfg = currentStage();
-      document.getElementById("stageBadge").innerText = cfg.label;
-      document.getElementById("livesDisplay").innerText = "❤️".repeat(state.lives) + "🤍".repeat(Math.max(0, 3 - state.lives));
-      document.getElementById("orderProgress").innerText = `${state.stageOrdersDone}/${cfg.targetOrders}`;
-      document.getElementById("score").innerText = state.totalScore;
+      document.getElementById("moneyDisplay").innerText = `$${state.money}`;
+      document.getElementById("orderDone").innerText = state.ordersDone;
     }
 
     function showMsg(t) { document.getElementById("feedbackMsg").innerText = t; }
