@@ -246,14 +246,29 @@
       margin-bottom: -4px;
     }
 
-    /* CSS 區塊 4 廚房工作台（左側爐具＋熟度表、右側滿版備菜區） */
+    /* CSS 區塊 4 廚房工作台（左側爐具＋熟度表、右側滿版備菜區，底圖 pleace.jpg） */
     .kitchen-bench {
+      position: relative;
       padding: 16px;
       display: grid;
       grid-template-columns: 1fr 1.28fr;
       gap: 16px;
       align-items: start;
       flex: 1;
+      overflow: hidden;
+    }
+    .kitchen-bench::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("pleace.jpg") center / cover no-repeat;
+      opacity: 0.18; /* 透明度：數字越小越淡，想更淡可調成 0.12，想清楚一點可調成 0.3 */
+      pointer-events: none;
+      z-index: 0;
+    }
+    .kitchen-bench > * {
+      position: relative;
+      z-index: 1;
     }
     @media (max-width: 780px) {
       .kitchen-bench { grid-template-columns: 1fr; }
@@ -262,7 +277,7 @@
     }
 
     .stove-card {
-      background: #FFFFFF;
+      background: rgba(255, 255, 255, 0.88);
       border-radius: 24px;
       padding: 16px 14px;
       border: 1.5px solid #E6D8C8;
@@ -344,7 +359,7 @@
     .d-fill.done { background: #7D9680; }
 
     .prep-station {
-      background: #F4EDE4;
+      background: rgba(244, 237, 228, 0.85);
       border-radius: 24px;
       padding: 14px;
       border: 1.5px solid #E3D6C7;
