@@ -32,7 +32,7 @@
       border-right: 1px solid #EAE0D5;
     }
 
-    /* CSS 區塊 2 頂部招牌與 HUD 狀態列（關卡 / 愛心 / 進度 / 營業額） */
+    /* CSS 區塊 2 頂部招牌、HUD 狀態列與右上角天氣小視窗 */
     .shop-header {
       background: #FFFFFF;
       padding: 12px 20px;
@@ -54,6 +54,12 @@
     }
     .brand-main { font-size: 1.15rem; font-weight: 700; letter-spacing: 3px; color: #3D332B; }
     .brand-sub { font-size: 0.6rem; letter-spacing: 2px; color: #A6927D; text-transform: uppercase; margin-top: 2px; display: block; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .hud {
       display: flex;
       align-items: center;
@@ -78,13 +84,30 @@
       font-weight: 800;
     }
 
-    /* CSS 區塊 3 客區（點餐對話氣泡、倒數進度條、顧客頭像） */
+    /* 右上角天氣小視窗 */
+    .weather-widget {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFDF9;
+      border: 1.5px solid #D9C8B4;
+      border-radius: 14px;
+      padding: 5px 12px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(74, 63, 53, 0.06);
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .weather-widget:hover { transform: translateY(-1px); border-color: #B8926A; }
+    .weather-icon { font-size: 1.25rem; line-height: 1; }
+    .weather-info { display: flex; flex-direction: column; line-height: 1.15; }
+    .weather-temp { font-size: 0.88rem; font-weight: 800; color: #3D332B; }
+    .weather-desc { font-size: 0.66rem; font-weight: 700; color: #8E7B68; white-space: nowrap; }
+
+    /* CSS 區塊 3 客區（店面外動態天氣背景、點餐對話氣泡、顧客頭像） */
     .customer-window {
-      background-color: #F4EDE4;
-      background-image:
-        linear-gradient(to right, rgba(215, 202, 187, 0.28) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(215, 202, 187, 0.28) 1px, transparent 1px);
-      background-size: 48px 24px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #F6EFE6 0%, #EDE2D5 100%);
       display: flex;
       align-items: flex-end;
       justify-content: space-around;
@@ -92,8 +115,35 @@
       gap: 14px;
       min-height: 226px;
       border-bottom: 12px solid #DFC6AA;
+      transition: background 0.6s ease;
     }
+    /* 四種天氣的店外天空底色 */
+    .customer-window.weather-sunny {
+      background: linear-gradient(180deg, #D9EEFA 0%, #F7EFE0 72%, #EFE2CE 100%);
+    }
+    .customer-window.weather-cloudy {
+      background: linear-gradient(180deg, #CFD7DF 0%, #E3E6E8 68%, #DED5CA 100%);
+    }
+    .customer-window.weather-rainy {
+      background: linear-gradient(180deg, #A9B8C7 0%, #CBD3DA 68%, #CFC7BE 100%);
+    }
+    .customer-window.weather-storm {
+      background: linear-gradient(180deg, #6E7B8B 0%, #99A5B2 68%, #B5ADA5 100%);
+    }
+
+    /* 天氣畫布層（置於顧客後方，不擋點擊） */
+    #weatherCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
     .customer-slot {
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -436,7 +486,7 @@
 </head>
 <body>
   <div class="shop-scene">
-    <!-- HTML 區塊 1 頂部招牌與 HUD -->
+    <!-- HTML 區塊 1 頂部招牌、HUD 與右上角天氣小視窗 -->
     <div class="shop-header">
       <div class="signboard">
         <div>
@@ -444,16 +494,28 @@
           <span class="brand-sub">artisan noodle studio</span>
         </div>
       </div>
-      <div class="hud">
-        <div class="mode-pill" id="stageBadge">第一關 · 簡單</div>
-        <div class="lives-box" id="livesDisplay">❤️❤️❤️</div>
-        <div>ORDER <span id="orderProgress">0/8</span></div>
-        <div>SALES $<span id="score">0</span></div>
+      <div class="header-right">
+        <div class="hud">
+          <div class="mode-pill" id="stageBadge">第一關 · 簡單</div>
+          <div class="lives-box" id="livesDisplay">❤️❤️❤️</div>
+          <div>ORDER <span id="orderProgress">0/8</span></div>
+          <div>SALES $<span id="score">0</span></div>
+        </div>
+        <div class="weather-widget" id="weatherWidget" title="點擊可切換測試天氣" onclick="cycleWeatherMode()">
+          <span class="weather-icon" id="weatherIcon">☁️</span>
+          <div class="weather-info">
+            <span class="weather-temp" id="weatherTemp">--°C</span>
+            <span class="weather-desc" id="weatherDesc">載入天氣…</span>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- HTML 區塊 2 客區（動態生成顧客與訂單） -->
-    <div class="customer-window" id="orderArea"></div>
+    <!-- HTML 區塊 2 客區（店面外動態天氣背景＋動態生成顧客與訂單） -->
+    <div class="customer-window weather-sunny" id="customerWindow">
+      <canvas id="weatherCanvas"></canvas>
+      <div id="orderArea" style="display:flex; align-items:flex-end; justify-content:space-around; width:100%; gap:14px; position:relative; z-index:1;"></div>
+    </div>
 
     <!-- HTML 區塊 3 廚房工作台 -->
     <div class="kitchen-bench">
@@ -528,7 +590,6 @@
     /* JS 區塊 1 遊戲常數設定（食材、關卡目標、高湯、顧客） */
     const NOODLE_KEYS = ["noodle", "udon", "vermicelli", "instant"];
 
-    // 食材屬性：名稱、煮熟時間(毫秒)、售價、是否為麵類
     const ITEM_META = {
       noodle:     { name: "意麵",   cookMs: 4000, price: 0,  isNoodle: true },
       udon:       { name: "烏龍麵", cookMs: 4200, price: 10, isNoodle: true },
@@ -547,7 +608,6 @@
       crabstick:  { name: "蟹肉棒", cookMs: 3200, price: 20 }
     };
 
-    // 三關設定：第一關 8 張、第二關 12 張、第三關 15 張
     const STAGES = [
       {
         label: "第一關 · 簡單", targetOrders: 8, waitSec: 50, multiBowlChance: 0.25,
@@ -566,14 +626,12 @@
       }
     ];
 
-    // 高湯顏色與漸層設定
     const BROTH_INFO = {
       original: { name: "原味", color: "#C69546", c1: "#F7DFA2", c2: "#D4A14E", c3: "#8E5E1B", label: "#D4A359" },
       shacha:   { name: "沙茶", color: "#8C6849", c1: "#B07A4B", c2: "#6F4322", c3: "#341B08", label: "#7D5436" },
       kimchi:   { name: "泡菜", color: "#C66452", c1: "#EF7657", c2: "#BC3B23", c3: "#68190B", label: "#C64B38" }
     };
 
-    // 顧客 Emoji 頭像設定
     const CUSTOMERS = [
       { name: "老饕阿公", emoji: "👴" },
       { name: "眼鏡女學生", emoji: "🧑‍🎓" },
@@ -584,6 +642,178 @@
     ];
 
     const BROTH_KEYS = ["original", "shacha", "kimchi"];
+
+    /* JS 區塊 1.5 天氣系統與店外動態場景（Open-Meteo 即時天氣 + 手動切換測試） */
+    const WEATHER_MODES = ["auto", "sunny", "cloudy", "rainy", "storm"];
+    let weatherModeIdx = 0; // 0 = auto
+    let weatherState = { kind: "sunny", temp: "--", desc: "晴朗", icon: "☀️", realData: null };
+
+    function mapWmoCode(code) {
+      if (code === 0 || code === 1) return { kind: "sunny", desc: "晴天", icon: "☀️" };
+      if (code === 2 || code === 3 || code === 45 || code === 48) return { kind: "cloudy", desc: "陰天", icon: "☁️" };
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { kind: "rainy", desc: "下雨", icon: "🌧️" };
+      if (code >= 95) return { kind: "storm", desc: "雷雨", icon: "⛈️" };
+      return { kind: "cloudy", desc: "多雲", icon: "⛅" };
+    }
+
+    function applyWeatherUI(kind, temp, desc, icon) {
+      weatherState.kind = kind;
+      weatherState.temp = temp;
+      weatherState.desc = desc;
+      weatherState.icon = icon;
+      document.getElementById("weatherIcon").innerText = icon;
+      document.getElementById("weatherTemp").innerText = temp === "--" ? "--°C" : `${temp}°C`;
+      document.getElementById("weatherDesc").innerText = desc;
+
+      const win = document.getElementById("customerWindow");
+      win.classList.remove("weather-sunny", "weather-cloudy", "weather-rainy", "weather-storm");
+      win.classList.add(`weather-${kind}`);
+    }
+
+    function cycleWeatherMode() {
+      weatherModeIdx = (weatherModeIdx + 1) % WEATHER_MODES.length;
+      const mode = WEATHER_MODES[weatherModeIdx];
+      if (mode === "auto") {
+        if (weatherState.realData) {
+          const r = weatherState.realData;
+          applyWeatherUI(r.kind, r.temp, r.desc, r.icon);
+        } else {
+          applyWeatherUI("sunny", "--", "晴天", "☀️");
+        }
+      } else if (mode === "sunny") {
+        applyWeatherUI("sunny", weatherState.realData?.temp ?? 26, "晴天(預覽)", "☀️");
+      } else if (mode === "cloudy") {
+        applyWeatherUI("cloudy", weatherState.realData?.temp ?? 22, "陰天(預覽)", "☁️");
+      } else if (mode === "rainy") {
+        applyWeatherUI("rainy", weatherState.realData?.temp ?? 19, "下雨(預覽)", "🌧️");
+      } else if (mode === "storm") {
+        applyWeatherUI("storm", weatherState.realData?.temp ?? 18, "雷雨(預覽)", "⛈️");
+      }
+    }
+
+    async function fetchRealWeather(lat, lon, cityLabel) {
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}¤t_weather=true`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const cw = data.current_weather;
+        const mapped = mapWmoCode(cw.weathercode);
+        const temp = Math.round(cw.temperature);
+        weatherState.realData = { kind: mapped.kind, temp, desc: `${cityLabel}·${mapped.desc}`, icon: mapped.icon };
+        if (WEATHER_MODES[weatherModeIdx] === "auto") {
+          applyWeatherUI(mapped.kind, temp, weatherState.realData.desc, mapped.icon);
+        }
+      } catch (err) {
+        applyWeatherUI("cloudy", "--", "離線·多雲", "⛅");
+      }
+    }
+
+    function initWeather() {
+      // 先用預設桃園座標快速顯示，再嘗試定位使用者目前位置
+      fetchRealWeather(24.9936, 121.3010, "桃園");
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => fetchRealWeather(pos.coords.latitude, pos.coords.longitude, "目前位置"),
+          () => {} // 拒絕定位時維持預設桃園天氣
+        );
+      }
+    }
+
+    // 店外天氣動態 Canvas（太陽 / 雲朵 / 雨滴 / 閃電）
+    const wCanvas = document.getElementById("weatherCanvas");
+    const wCtx = wCanvas.getContext("2d");
+    const clouds = Array.from({ length: 5 }, (_, i) => ({
+      x: i * 210, y: 26 + (i % 3) * 26, s: 0.75 + Math.random() * 0.5, speed: 0.25 + Math.random() * 0.25
+    }));
+    const raindrops = Array.from({ length: 65 }, () => ({
+      x: Math.random() * 1000, y: Math.random() * 260, len: 12 + Math.random() * 14, speed: 7 + Math.random() * 5
+    }));
+    let flashAlpha = 0;
+
+    function resizeWeatherCanvas() {
+      const rect = document.getElementById("customerWindow").getBoundingClientRect();
+      wCanvas.width = rect.width || 960;
+      wCanvas.height = rect.height || 230;
+    }
+    window.addEventListener("resize", resizeWeatherCanvas);
+    resizeWeatherCanvas();
+
+    function drawCloud(ctx, x, y, scale, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.arc(24, -8, 26, 0, Math.PI * 2);
+      ctx.arc(52, -2, 20, 0, Math.PI * 2);
+      ctx.arc(28, 8, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWeatherFrame(ts) {
+      const w = wCanvas.width, h = wCanvas.height;
+      wCtx.clearRect(0, 0, w, h);
+      const kind = weatherState.kind;
+
+      // 太陽
+      if (kind === "sunny") {
+        const pulse = Math.sin(ts * 0.002) * 6;
+        const gx = w - 90, gy = 48;
+        const glow = wCtx.createRadialGradient(gx, gy, 10, gx, gy, 62 + pulse);
+        glow.addColorStop(0, "rgba(255, 222, 125, 0.95)");
+        glow.addColorStop(0.5, "rgba(255, 214, 110, 0.35)");
+        glow.addColorStop(1, "rgba(255, 214, 110, 0)");
+        wCtx.fillStyle = glow;
+        wCtx.beginPath(); wCtx.arc(gx, gy, 62 + pulse, 0, Math.PI * 2); wCtx.fill();
+
+        wCtx.fillStyle = "#FFD66B";
+        wCtx.beginPath(); wCtx.arc(gx, gy, 24, 0, Math.PI * 2); wCtx.fill();
+      }
+
+      // 雲朵（陰天 / 下雨 / 雷雨）
+      if (kind === "cloudy" || kind === "rainy" || kind === "storm") {
+        const cColor = kind === "storm"
+          ? "rgba(88, 98, 110, 0.72)"
+          : kind === "rainy"
+            ? "rgba(182, 194, 206, 0.72)"
+            : "rgba(255, 255, 255, 0.72)";
+        clouds.forEach(c => {
+          c.x += c.speed * (kind === "storm" ? 1.8 : 1);
+          if (c.x > w + 90) c.x = -120;
+          drawCloud(wCtx, c.x, c.y, c.s, cColor);
+        });
+      }
+
+      // 雨絲（下雨 / 雷雨）
+      if (kind === "rainy" || kind === "storm") {
+        wCtx.strokeStyle = kind === "storm" ? "rgba(215, 232, 248, 0.58)" : "rgba(235, 245, 255, 0.65)";
+        wCtx.lineWidth = 1.6;
+        wCtx.beginPath();
+        raindrops.forEach(r => {
+          r.x -= 2.2; r.y += r.speed;
+          if (r.y > h) { r.y = -20; r.x = Math.random() * (w + 120); }
+          wCtx.moveTo(r.x, r.y);
+          wCtx.lineTo(r.x - 4, r.y + r.len);
+        });
+        wCtx.stroke();
+      }
+
+      // 雷雨閃電
+      if (kind === "storm") {
+        if (Math.random() < 0.008) flashAlpha = 0.55;
+        if (flashAlpha > 0.01) {
+          wCtx.fillStyle = `rgba(255, 255, 240, ${flashAlpha})`;
+          wCtx.fillRect(0, 0, w, h);
+          flashAlpha *= 0.85;
+        }
+      }
+
+      requestAnimationFrame(drawWeatherFrame);
+    }
+    initWeather();
+    requestAnimationFrame(drawWeatherFrame);
 
     /* JS 區塊 2 遊戲狀態與共用工具函式 */
     let state = {
@@ -1166,6 +1396,7 @@
       showMsg(`【${cfg.label}】開始！完成 ${cfg.targetOrders} 張訂單過關（每張 ${cfg.waitSec} 秒）`);
 
       spawnOrder(); spawnOrder(); updateHUD();
+      resizeWeatherCanvas();
       clearInterval(state.tickTimer);
 
       state.tickTimer = setInterval(() => {
