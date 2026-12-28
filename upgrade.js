@@ -90,8 +90,6 @@
     }
   };
 
-  fetchRealWeather(24.9936, 121.3010, "桃園");
-  navigator.geolocation?.getCurrentPosition(p => fetchRealWeather(p.coords.latitude, p.coords.longitude, "目前位置"), () => {});
   setInterval(() => place && fetchRealWeather(...place), 600000);
 
   /* ---------- 音效與飄字 ---------- */
@@ -195,4 +193,118 @@
   };
 
   addButton();
+})();
+
+/* ===== 全台縣市氣溫＋麵店佈置 ===== */
+(() => {
+  const $ = id => document.getElementById(id);
+  const CITIES = [
+    ["基隆市",25.128,121.742],["台北市",25.038,121.564],["新北市",25.012,121.465],["桃園市",24.994,121.301],
+    ["新竹市",24.814,120.969],["新竹縣",24.839,121.013],["苗栗縣",24.560,120.821],["台中市",24.148,120.674],
+    ["彰化縣",24.076,120.545],["南投縣",23.910,120.685],["雲林縣",23.709,120.543],["嘉義市",23.480,120.449],
+    ["嘉義縣",23.459,120.333],["台南市",22.999,120.227],["高雄市",22.627,120.301],["屏東縣",22.669,120.488],
+    ["宜蘭縣",24.757,121.753],["花蓮縣",23.987,121.601],["台東縣",22.755,121.150],["澎湖縣",23.571,119.579],
+    ["金門縣",24.436,118.317],["連江縣",26.160,119.951]];
+  let chosen = null;
+  try { chosen = localStorage.getItem("jyCity"); } catch (e) {}
+  if (!CITIES.some(c => c[0] === chosen)) chosen = null;
+
+  const baseFetch = fetchRealWeather;
+  fetchRealWeather = (lat, lon, label) => {
+    if (chosen && label !== chosen) return; // 玩家選了縣市，就不讓定位蓋掉
+    return baseFetch(lat, lon, label);
+  };
+
+  function pick(name) {
+    const c = CITIES.find(x => x[0] === name);
+    chosen = name;
+    try { localStorage.setItem("jyCity", name); } catch (e) {}
+    weatherModeIdx = 0; // 回到現實天氣
+    fetchRealWeather(c[1], c[2], name);
+    if (state.running) scheduleNextCustomer(true);
+  }
+
+  if (chosen) pick(chosen);
+  else {
+    fetchRealWeather(24.994, 121.301, "桃園市");
+    navigator.geolocation?.getCurrentPosition(p => fetchRealWeather(p.coords.latitude, p.coords.longitude, "目前位置"), () => {});
+  }
+
+  const btn = document.createElement("button");
+  btn.className = "city-btn"; btn.textContent = "📍 全台氣溫";
+  document.querySelector(".header-right").appendChild(btn);
+
+  const board = document.createElement("div");
+  board.className = "overlay hidden"; board.style.zIndex = 10001;
+  board.innerHTML = `<div class="modal board"><h2>今日全台氣溫</h2><p id="cityNote"></p>
+    <div id="cityGrid"></div><button class="btn-action">回到店裡</button></div>`;
+  document.body.appendChild(board);
+  board.querySelector(".btn-action").onclick = () => board.classList.add("hidden");
+
+  function draw(data) {
+    $("cityGrid").innerHTML = "";
+    CITIES.forEach((c, i) => {
+      const now = data?.[i]?.current;
+      const b = document.createElement("button");
+      b.className = "wood" + (c[0] === chosen ? " on" : "");
+      b.innerHTML = `${c[0]}<b>${now ? mapWmoCode(now.weather_code).icon + " " + Math.round(now.temperature_2m) + "°" : "--"}</b>`;
+      b.onclick = () => { pick(c[0]); board.classList.add("hidden"); };
+      $("cityGrid").appendChild(b);
+    });
+  }
+
+  btn.onclick = async () => {
+    board.classList.remove("hidden");
+    draw();
+    $("cityNote").textContent = "讀取中…";
+    try {
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=" + CITIES.map(c => c[1]) +
+        "&longitude=" + CITIES.map(c => c[2]) + "&current=temperature_2m,weather_code&timezone=auto";
+      const res = await fetch(url);
+      if (!res.ok) throw 0;
+      draw(await res.json());
+      $("cityNote").textContent = "點一個縣市，把店開到那裡（資料：Open-Meteo）";
+    } catch (e) {
+      $("cityNote").textContent = "暫時抓不到氣溫，仍可點選縣市";
+    }
+  };
+
+  /* 店面佈置：紅招牌、暖簾、燈籠、木吧台、磁磚牆、熱氣 */
+  const wood = "repeating-linear-gradient(90deg,#9a6335 0 46px,#8a552c 46px 48px,#a56c3b 48px 92px,#7d4b26 92px 94px)";
+  const css = document.createElement("style");
+  css.textContent = `
+    .shop-header{background:${wood};border-bottom:5px solid #5a3317}
+    .signboard{background:#a8261c;border:3px solid #f3d68a;border-radius:6px}
+    .brand-main{color:#fff6dc;font-size:1.4rem;font-family:"DFKai-SB","BiauKai","Kaiti TC",serif}
+    .brand-sub{color:#f3d68a}
+    .city-btn{border:2px solid #f3d68a;background:#a8261c;color:#fff6dc;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer}
+    .customer-window{border-bottom:22px solid;border-image:${wood} 22;padding-top:62px;min-height:270px}
+    .noren{position:absolute;top:0;left:0;right:0;display:flex;z-index:2;pointer-events:none;border-top:6px solid #5a3317}
+    .noren span{flex:1;margin:0 1px;height:46px;background:#1f3a5f;color:#fff;text-align:center;font:900 1.4rem/42px "Kaiti TC","DFKai-SB",serif;border-radius:0 0 8px 8px}
+    .lantern{position:absolute;top:52px;width:30px;height:40px;border-radius:50%;z-index:2;pointer-events:none;
+      background:repeating-linear-gradient(#d8362a 0 6px,#b8251b 6px 8px);border-top:5px solid #e8b84a;border-bottom:5px solid #e8b84a;box-shadow:0 0 18px #ff8a4c}
+    .kitchen-bench{background-color:#eef0e8;background-image:linear-gradient(#cfd5cc 2px,transparent 2px),linear-gradient(90deg,#cfd5cc 2px,transparent 2px);background-size:44px 44px}
+    .stove-card{background:linear-gradient(135deg,#eef1f3,#b9c0c6 55%,#e3e7ea);border-color:#8d969d}
+    .burner{background:#3a3a3a;border-color:#222}
+    .prep-station{background:#b9854f;border:4px solid #7d4b26}
+    .tray-label{color:#fff6dc}
+    .steam{position:absolute;top:30px;width:26px;height:60px;border-radius:50%;background:#fff;filter:blur(10px);opacity:0;pointer-events:none;animation:steam 2.4s infinite}
+    .fire-on .steam{animation-name:rise}
+    .steam{animation-name:none}
+    @keyframes rise{30%{opacity:.7}to{opacity:0;transform:translateY(-70px) scale(1.5)}}
+    .board{max-height:90vh;overflow:auto}
+    #cityGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .wood{background:#e9c68d;border:2px solid #8a552c;border-radius:6px;padding:6px 2px;color:#4a2b12;font-weight:700;cursor:pointer}
+    .wood b{display:block;font-size:1rem}
+    .wood.on{background:#a8261c;color:#fff}
+    @media (prefers-reduced-motion:reduce){.steam{display:none}}`;
+  document.head.appendChild(css);
+
+  const win = $("customerWindow");
+  win.insertAdjacentHTML("beforeend",
+    `<div class="noren">${[..."鍋燒意麵"].map(t => `<span>${t}</span>`).join("")}</div>
+     <i class="lantern" style="left:8px"></i><i class="lantern" style="right:8px"></i>`);
+  [70, 100, 130].forEach((x, i) => $("burnerRing").insertAdjacentHTML("beforeend",
+    `<i class="steam" style="left:${x}px;animation-delay:${i * 0.8}s"></i>`));
+  resizeWeatherCanvas();
 })();
