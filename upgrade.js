@@ -32,7 +32,7 @@
     place = [lat, lon, label];
     try {
       const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
-        "&current=temperature_2m,weather_code,is_day,wind_speed_10m&timezone=auto";
+        "¤t=temperature_2m,weather_code,is_day,wind_speed_10m&timezone=auto";
       const c = (await (await fetch(url)).json()).current;
       const code = c.weather_code, temp = Math.round(c.temperature_2m);
       let m = mapWmoCode(code);
@@ -259,7 +259,7 @@
     $("cityNote").textContent = "讀取中…";
     try {
       const url = "https://api.open-meteo.com/v1/forecast?latitude=" + CITIES.map(c => c[1]) +
-        "&longitude=" + CITIES.map(c => c[2]) + "&current=temperature_2m,weather_code&timezone=auto";
+        "&longitude=" + CITIES.map(c => c[2]) + "¤t=temperature_2m,weather_code&timezone=auto";
       const res = await fetch(url);
       if (!res.ok) throw 0;
       draw(await res.json());
@@ -313,6 +313,7 @@
 (() => {
   const win = document.getElementById("customerWindow");
   const TIMES = { morning: "早上", afternoon: "下午", night: "晚上" };
+  const IMG = { morning: "afternoon.jpg", afternoon: "morning.jpg", night: "night.jpg" };
   const MODES = ["auto", "morning", "afternoon", "night"];
   let mode = 0;
   const current = () => {
@@ -323,7 +324,7 @@
 
   const css = document.createElement("style");
   css.textContent = Object.keys(TIMES).map(k =>
-    `#customerWindow.tod-${k}{background:url("${k}.jpg") center/cover no-repeat!important}`).join("");
+    `#customerWindow.tod-${k}{background:url("${IMG[k]}") center/cover no-repeat!important}`).join("");
   document.head.appendChild(css);
 
   const baseApply = applyWeatherUI;
