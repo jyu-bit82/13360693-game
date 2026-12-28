@@ -308,3 +308,65 @@
     `<i class="steam" style="left:${x}px;animation-delay:${i * 0.8}s"></i>`));
   resizeWeatherCanvas();
 })();
+
+/* ===== 早上／下午／晚上背景（用自己的照片） ===== */
+(() => {
+  const win = document.getElementById("customerWindow");
+  const TIMES = { morning: "早上", afternoon: "下午", night: "晚上" };
+  const MODES = ["auto", "morning", "afternoon", "night"];
+  let mode = 0;
+  const current = () => {
+    if (mode) return MODES[mode];
+    const h = new Date().getHours();
+    return h >= 5 && h < 12 ? "morning" : h >= 12 && h < 18 ? "afternoon" : "night";
+  };
+
+  const css = document.createElement("style");
+  css.textContent = Object.keys(TIMES).map(k =>
+    `#customerWindow.tod-${k}{background:url("${k}.jpg") center/cover no-repeat!important}`).join("");
+  document.head.appendChild(css);
+
+  const baseApply = applyWeatherUI;
+  applyWeatherUI = (kind, temp, desc, icon) => {
+    baseApply(kind, temp, desc, icon);
+    const t = current();
+    Object.keys(TIMES).forEach(k => win.classList.toggle("tod-" + k, k === t));
+    document.getElementById("weatherDesc").innerText = TIMES[t] + "·" + desc.replace("晴朗夜晚", "晴天");
+    if (kind === "sunny") document.getElementById("weatherIcon").innerText = t === "night" ? "🌙" : "☀️";
+  };
+
+  function refresh() {
+    const r = weatherState.realData || { kind: weatherState.kind, temp: "--", desc: "天氣讀取中", icon: "⛅" };
+    applyWeatherUI(r.kind, r.temp, r.desc, r.icon);
+  }
+  cycleWeatherMode = () => { mode = (mode + 1) % MODES.length; refresh(); };
+  document.getElementById("weatherWidget").title = "點擊切換早上／下午／晚上";
+  refresh();
+  setInterval(refresh, 60000);
+
+  // 照片本身就是天空，只疊上現實中的雨、雷、霧、雪
+  drawWeatherFrame = ts => {
+    const w = wCanvas.width, h = wCanvas.height, c = wCtx, kind = weatherState.kind;
+    c.clearRect(0, 0, w, h);
+    if (kind === "rainy" || kind === "storm") {
+      c.strokeStyle = "rgba(225,240,255,0.7)"; c.lineWidth = 1.6; c.beginPath();
+      raindrops.forEach(r => {
+        r.y += r.speed; r.x -= 2.2;
+        if (r.y > h) { r.y = -20; r.x = Math.random() * (w + 120); }
+        c.moveTo(r.x, r.y); c.lineTo(r.x - 4, r.y + r.len);
+      });
+      c.stroke();
+    }
+    if (kind === "storm" && Math.random() < 0.008) flashAlpha = 0.55;
+    if (flashAlpha > 0.01) {
+      c.fillStyle = `rgba(255,255,240,${flashAlpha})`; c.fillRect(0, 0, w, h); flashAlpha *= 0.85;
+    }
+    if (win.classList.contains("fog")) { c.fillStyle = "rgba(255,255,255,0.3)"; c.fillRect(0, 0, w, h); }
+    if (win.classList.contains("snow")) {
+      c.fillStyle = "#fff";
+      for (let i = 0; i < 60; i++) c.fillRect((i * 97) % w, (i * 43 + ts * 0.03) % h, 3, 3);
+    }
+    requestAnimationFrame(drawWeatherFrame);
+  };
+
+})();
